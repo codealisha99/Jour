@@ -252,7 +252,9 @@ export async function resolvePublicShareByToken(
       .where(and(eq(days.id, share.dayId), eq(days.userId, share.userId)));
     requirePublicContent = false; // Day itself is explicitly shared; still only public sections/media are included
   } else if (share.shareType === 'month' && share.yearMonth) {
-    const [y, m] = share.yearMonth.split('-').map(Number);
+    const parts = share.yearMonth.split('-').map(Number);
+    const y = parts[0] ?? 2026;
+    const m = parts[1] ?? 1;
     const endDay = String(getDaysInMonth(y, m)).padStart(2, '0');
     const startDate = `${share.yearMonth}-01`;
     const endDate = `${share.yearMonth}-${endDay}`;
