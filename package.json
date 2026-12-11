@@ -17,6 +17,7 @@
     "db:migrate:local": "pnpm --filter @jour/api db:migrate:local"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@types/better-sqlite3": "^7.6.12",
     "better-sqlite3": "^11.8.1",
