@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Lock,
   Plus,
+  Share2,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import {
   type DayDetailDto,
   type DayNoteDto,
   type DaySectionDto,
+  type ShareDto,
 } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
 import { SectionCard } from '../components/journal/SectionCard.js';
@@ -34,6 +36,7 @@ export function DayPage() {
   const [savingMeta, setSavingMeta] = useState(false);
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [newTagName, setNewTagName] = useState('');
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const lastSavedMetaRef = useRef({ title: '', summary: '' });
@@ -137,6 +140,16 @@ export function DayPage() {
     );
   }
 
+  async function handleShareDay() {
+    const share = await apiRequest<ShareDto>('/api/shares', {
+      method: 'POST',
+      body: JSON.stringify({ shareType: 'day', date }),
+    });
+    const url = `${window.location.origin}/s/${share.publicToken}`;
+    setShareUrl(url);
+    navigator.clipboard?.writeText(url).catch(() => {});
+  }
+
   async function handleDeleteDay() {
     if (!day) return;
     if (!window.confirm(`Delete all journal entries for ${date}?`)) return;
@@ -174,6 +187,21 @@ export function DayPage() {
     const updated = await apiRequest<DaySectionDto>(`/api/sections/${sectionId}`, {
       method: 'PATCH',
       body: JSON.stringify({ title: nextTitle }),
+    });
+    setDay((prev) =>
+      prev
+        ? {
+            ...prev,
+            sections: prev.sections.map((s) => (s.id === sectionId ? updated : s)),
+          }
+        : prev
+    );
+  }, []);
+
+  const handleToggleSectionPublic = useCallback(async (sectionId: string, isPublic: boolean) => {
+    const updated = await apiRequest<DaySectionDto>(`/api/sections/${sectionId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isPublic }),
     });
     setDay((prev) =>
       prev
@@ -365,7 +393,26 @@ export function DayPage() {
 
           <div className="flex items-center gap-3 text-xs text-[#78716C]">
             <span>{savingMeta ? 'Saving…' : day ? 'Saved' : 'Empty day'}</span>
-            {day && (
+            <button
+              type="button"
+              onClick={() => void handleShareDay()}
+              className="inline-flex items-center gap-1 rounded-full border border-[#D6CFC4] bg-[#FAF7F2] px-3 py-1 text-[#1C1917] hover:bg-[#EFE9DF] cursor-pointer"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Share day</span>
+            </button>
+            {shareUrl && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
+            <span>
+              Public link ready (only sections &amp; media marked <strong>Public</strong> are visible):{' '}
+              <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {shareUrl}
+              </a>
+            </span>
+          </div>
+        )}
+
+        {day && (
               <button
                 type="button"
                 onClick={handleDeleteDay}
@@ -399,6 +446,17 @@ export function DayPage() {
             className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#57534E] placeholder:text-[#A8A29E] outline-none"
           />
         </div>
+
+        {shareUrl && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
+            <span>
+              Public link ready (only sections &amp; media marked <strong>Public</strong> are visible):{' '}
+              <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {shareUrl}
+              </a>
+            </span>
+          </div>
+        )}
 
         {day && (
           <p className="mt-4 text-[11px] text-[#A8A29E]">
@@ -468,6 +526,7 @@ export function DayPage() {
               isFirst={idx === 0}
               isLast={idx === day.sections.length - 1}
               onRenameSection={handleRenameSection}
+              onToggleSectionPublic={handleToggleSectionPublic}
               onMoveSection={handleMoveSection}
               onDeleteSection={handleDeleteSection}
               onAddNote={handleAddNote}
@@ -497,6 +556,16 @@ export function DayPage() {
                   createdAt: item.createdAt,
                   updatedAt: item.createdAt,
                 }
+          )
+        }
+        onTogglePublic={(mediaId, isPublic) =>
+          setDay((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  media: prev.media.map((m) => (m.id === mediaId ? { ...m, isPublic } : m)),
+                }
+              : prev
           )
         }
         onDeleted={(mediaId) =>
