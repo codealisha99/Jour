@@ -6,8 +6,10 @@ import {
   Briefcase,
   Camera,
   Feather,
+  Globe,
   Heart,
   Layers,
+  Lock,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -28,6 +30,7 @@ interface SectionCardProps {
   isFirst: boolean;
   isLast: boolean;
   onRenameSection: (sectionId: string, title: string) => Promise<void>;
+  onToggleSectionPublic: (sectionId: string, isPublic: boolean) => Promise<void>;
   onMoveSection: (sectionId: string, direction: 'up' | 'down') => Promise<void>;
   onDeleteSection: (sectionId: string) => Promise<void>;
   onAddNote: (sectionId: string) => Promise<void>;
@@ -40,6 +43,7 @@ export function SectionCard({
   isFirst,
   isLast,
   onRenameSection,
+  onToggleSectionPublic,
   onMoveSection,
   onDeleteSection,
   onAddNote,
@@ -91,6 +95,19 @@ export function SectionCard({
         </div>
 
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            title={section.isPublic ? 'Publicly visible when day is shared' : 'Private section'}
+            onClick={() => onToggleSectionPublic(section.id, !section.isPublic)}
+            className={`mr-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              section.isPublic
+                ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                : 'bg-[#FAF7F2] text-[#78716C] ring-1 ring-[#E7E0D6]'
+            }`}
+          >
+            {section.isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+            <span>{section.isPublic ? 'Public' : 'Private'}</span>
+          </button>
           <button
             type="button"
             disabled={isFirst}
