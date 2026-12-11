@@ -8,6 +8,7 @@ import { daysRoutes } from './routes/days.js';
 import { sectionsRoutes } from './routes/sections.js';
 import { notesRoutes } from './routes/notes.js';
 import { mediaRoutes } from './routes/media.js';
+import { dayTagsRoutes, searchRoutes, tagsRoutes } from './routes/search.js';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -41,9 +42,12 @@ export function createApp() {
   app.route('/api/account', accountRoutes);
   app.route('/api/calendar', calendarRoutes);
   app.route('/api/days', daysRoutes);
+  app.route('/api/days', dayTagsRoutes);
   app.route('/api/sections', sectionsRoutes);
   app.route('/api/notes', notesRoutes);
   app.route('/api/media', mediaRoutes);
+  app.route('/api/tags', tagsRoutes);
+  app.route('/api/search', searchRoutes);
 
   app.notFound((c) => {
     return c.json(
