@@ -43,20 +43,20 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-[#FAF7F2] px-4 py-12">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#E7E0D6] bg-white p-8 shadow-xs">
-        <Link to="/" className="font-editorial text-3xl tracking-tight text-[#1C1917]">
+    <div className="min-h-screen flex flex-col justify-center bg-[#080808] px-4 py-12">
+      <div className="mx-auto w-full max-w-md rounded-3xl bg-[#FFF3D9] p-8 text-[#080808] shadow-xl">
+        <Link to="/" className="font-tile text-2xl font-bold tracking-tight text-[#080808]">
           JOUR
         </Link>
-        <h1 className="mt-4 font-editorial text-3xl text-[#1C1917]">Begin your archive</h1>
-        <p className="mt-1 text-sm text-[#78716C]">
+        <h1 className="mt-4 font-editorial text-4xl text-[#080808]">Begin your archive</h1>
+        <p className="mt-1 text-sm text-[#44403C]">
           Create your personal calendar and life journal.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mt-4 rounded-2xl bg-[#F52D45] px-4 py-3 text-sm font-medium text-[#080808]"
           >
             {error}
           </div>
@@ -64,7 +64,7 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="reg-name" className="block text-sm font-medium text-[#44403C]">
+            <label htmlFor="reg-name" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
               Name
             </label>
             <input
@@ -74,13 +74,13 @@ export function RegisterPage() {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[#1C1917] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none transition-colors focus:border-[#080808] focus:bg-white"
               placeholder="Alisha"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="block text-sm font-medium text-[#44403C]">
+            <label htmlFor="reg-email" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
               Email
             </label>
             <input
@@ -90,13 +90,13 @@ export function RegisterPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[#1C1917] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none transition-colors focus:border-[#080808] focus:bg-white"
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="block text-sm font-medium text-[#44403C]">
+            <label htmlFor="reg-password" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
               Password
             </label>
             <input
@@ -107,7 +107,7 @@ export function RegisterPage() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-[#1C1917] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none transition-colors focus:border-[#080808] focus:bg-white"
               placeholder="At least 8 characters"
             />
           </div>
@@ -115,29 +115,29 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-[#1C1917] py-2.5 text-sm font-medium text-[#FAF7F2] transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="w-full rounded-full bg-[#080808] py-3 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9] transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#E7E0D6]" />
-          <span className="text-xs uppercase tracking-wider text-[#78716C]">or</span>
-          <div className="h-px flex-1 bg-[#E7E0D6]" />
+          <div className="h-px flex-1 bg-[#080808]/15" />
+          <span className="font-tile text-[11px] font-bold uppercase tracking-wider text-[#57534E]">or</span>
+          <div className="h-px flex-1 bg-[#080808]/15" />
         </div>
 
         <button
           type="button"
           onClick={handleGoogleSignUp}
-          className="w-full rounded-full border border-[#D6CFC4] bg-white py-2.5 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF] cursor-pointer"
+          className="w-full rounded-full border border-[#080808]/25 bg-white/70 py-2.5 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] transition-colors hover:bg-white cursor-pointer"
         >
           Continue with Google
         </button>
 
-        <p className="mt-6 text-center text-sm text-[#78716C]">
+        <p className="mt-6 text-center text-sm text-[#44403C]">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-[#1C1917] underline underline-offset-4">
+          <Link to="/login" className="font-semibold text-[#080808] underline underline-offset-4">
             Sign in
           </Link>
         </p>

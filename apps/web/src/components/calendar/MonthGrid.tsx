@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom';
+import { BookOpen, Briefcase, Camera, Feather, Heart, Layers, Plus } from 'lucide-react';
 import {
   buildMonthGrid,
   MONTH_THEMES,
   type CalendarDaySummary,
   type SectionType,
 } from '@jour/shared';
+import { CATEGORY_VISUALS, pickDayCategoryVisual } from '../../styles/category-theme.js';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-const SECTION_DOT_COLORS: Record<SectionType, string> = {
-  learning: '#2563EB',
-  work: '#0D9488',
-  memories: '#F26B6B',
-  media: '#8B5CF6',
-  journal: '#D97706',
-  custom: '#57534E',
+const CATEGORY_ICONS: Record<SectionType, React.ComponentType<{ className?: string }>> = {
+  learning: BookOpen,
+  work: Briefcase,
+  memories: Heart,
+  media: Camera,
+  journal: Feather,
+  custom: Layers,
 };
 
 interface MonthGridProps {
@@ -29,97 +31,117 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
   const cells = buildMonthGrid(year, month);
 
   return (
-    <div
-      className="overflow-hidden rounded-3xl border border-[#E7E0D6] bg-white shadow-xs"
-      style={{ borderTopColor: theme.accent, borderTopWidth: '4px' }}
-    >
-      <div
-        className="flex items-baseline justify-between border-b border-[#E7E0D6] px-5 py-4 sm:px-7"
-        style={{ backgroundColor: theme.surface }}
-      >
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
         <div className="flex items-baseline gap-3">
-          <span
-            className="font-editorial text-3xl sm:text-4xl tracking-tight"
-            style={{ color: theme.accent }}
-          >
+          <span className="font-tile text-2xl sm:text-3xl font-bold tracking-tight text-[#FFF3D9]">
             {theme.shortName}
           </span>
-          <span className="text-sm font-medium" style={{ color: theme.ink }}>
+          <span className="font-editorial italic text-xl text-[#A39E93]">
             {theme.name} {year}
           </span>
         </div>
-        <span className="text-xs font-medium uppercase tracking-widest opacity-75" style={{ color: theme.ink }}>
-          {entriesByDate.size} {entriesByDate.size === 1 ? 'story' : 'stories'}
-        </span>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-[#A39E93]">
+            {(['learning', 'work', 'memories', 'journal'] as SectionType[]).map((cat) => (
+              <span key={cat} className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ backgroundColor: CATEGORY_VISUALS[cat].bg }}
+                />
+                <span>{CATEGORY_VISUALS[cat].label}</span>
+              </span>
+            ))}
+          </div>
+          <span className="rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-widest text-[#FFF3D9]">
+            {entriesByDate.size} {entriesByDate.size === 1 ? 'story' : 'stories'}
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-7 border-b border-[#E7E0D6] bg-[#FAF7F2]/60">
+      {/* Weekday header */}
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[#78716C]"
+            className="py-1 text-center font-tile text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#6E6A61]"
           >
             {day}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 divide-x divide-y divide-[#EFE9DF]">
+      {/* Discrete rounded tiles floating on #080808 */}
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
         {cells.map((cell, idx) => {
           if (!cell.date || cell.dayOfMonth === null) {
-            return <div key={`empty-${idx}`} className="min-h-[76px] sm:min-h-[116px] bg-[#FAF7F2]/40" />;
+            return <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[126px]" />;
           }
 
           const entry = entriesByDate.get(cell.date);
           const isToday = cell.date === today;
+          const dayNum = String(cell.dayOfMonth).padStart(2, '0');
+          const visual = entry ? pickDayCategoryVisual(entry.sectionTypes, entry.mediaCount) : null;
+          const primaryType = entry?.sectionTypes[0];
+          const Icon = primaryType ? CATEGORY_ICONS[primaryType] : null;
+
+          const tileBg = visual ? visual.bg : '#FFF3D9';
 
           return (
             <Link
               key={cell.date}
               to={`/day/${cell.date}`}
-              className="group relative flex min-h-[76px] sm:min-h-[116px] flex-col justify-between p-2 sm:p-3 transition-colors hover:bg-[#FAF7F2]"
+              style={{ backgroundColor: tileBg }}
+              className={`group relative flex min-h-[68px] sm:min-h-[126px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-[#080808] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg ${
+                isToday ? 'ring-2 sm:ring-3 ring-[#FFC928] ring-offset-2 ring-offset-[#080808]' : ''
+              }`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <span
-                  className={`inline-flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full text-xs sm:text-sm font-medium transition-colors ${
-                    isToday
-                      ? 'text-white font-semibold'
-                      : 'text-[#1C1917] group-hover:bg-[#EFE9DF]'
-                  }`}
-                  style={isToday ? { backgroundColor: theme.accent } : undefined}
-                >
-                  {cell.dayOfMonth}
+              <div className="flex items-start justify-between gap-1">
+                <span className="font-tile text-base sm:text-2xl font-bold leading-none tracking-tight text-[#080808]">
+                  {dayNum}
                 </span>
 
-                {entry && entry.sectionTypes.length > 0 && (
-                  <div className="hidden sm:flex items-center gap-1">
-                    {entry.sectionTypes.slice(0, 4).map((sec) => (
-                      <span
-                        key={sec}
-                        title={sec}
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: SECTION_DOT_COLORS[sec] ?? '#57534E' }}
-                      />
-                    ))}
-                  </div>
+                {isToday ? (
+                  <span className="rounded-full bg-[#080808] px-1.5 sm:px-2 py-0.5 font-tile text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-[#FFC928]">
+                    Today
+                  </span>
+                ) : entry && (entry.mediaCount > 0 || Icon) ? (
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#080808]/12 px-2 py-0.5 text-[10px] font-bold text-[#080808]">
+                    {entry.mediaCount > 0 ? (
+                      <>
+                        <Camera className="h-3 w-3" />
+                        <span>{entry.mediaCount}</span>
+                      </>
+                    ) : Icon ? (
+                      <Icon className="h-3 w-3" />
+                    ) : null}
+                  </span>
+                ) : (
+                  <Plus className="hidden sm:block h-3.5 w-3.5 text-[#080808]/0 transition-colors group-hover:text-[#080808]/50" />
                 )}
               </div>
 
               {entry ? (
-                <div className="mt-1 space-y-1">
-                  <p className="line-clamp-2 text-[11px] sm:text-xs font-medium leading-snug text-[#1C1917]">
-                    {entry.title || 'Untitled day'}
+                <div className="mt-1.5 space-y-1">
+                  <p className="hidden sm:block line-clamp-2 font-tile text-xs font-bold uppercase leading-tight tracking-tight text-[#080808]">
+                    {entry.title || 'Recorded Day'}
                   </p>
-                  <div className="flex sm:hidden items-center gap-1">
-                    <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: theme.accent }}
-                    />
-                  </div>
+                  {entry.sectionTypes.length > 1 && (
+                    <div className="flex items-center gap-1">
+                      {entry.sectionTypes.slice(0, 4).map((sec) => (
+                        <span
+                          key={sec}
+                          title={CATEGORY_VISUALS[sec]?.label ?? sec}
+                          className="h-1.5 w-1.5 rounded-full bg-[#080808]/50"
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <span className="hidden sm:inline text-[11px] text-transparent group-hover:text-[#A8A29E] transition-colors">
-                  Write…
+                <span className="hidden sm:inline font-tile text-[10px] font-bold uppercase tracking-wider text-[#080808]/0 transition-colors group-hover:text-[#080808]/45">
+                  Write
                 </span>
               )}
             </Link>

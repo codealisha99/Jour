@@ -13,7 +13,6 @@ import {
 import {
   addDays,
   isValidDateString,
-  MONTH_THEMES,
   parseDateString,
   type DayDetailDto,
   type DayNoteDto,
@@ -348,7 +347,7 @@ export function DayPage() {
   }
 
   const { year, month, day: dayNum } = parseDateString(date);
-  const theme = MONTH_THEMES[month - 1]!;
+  const zeroPaddedDay = String(dayNum).padStart(2, '0');
   const prevDate = addDays(date, -1);
   const nextDate = addDays(date, 1);
 
@@ -369,7 +368,7 @@ export function DayPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/calendar"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#57534E] hover:text-[#1C1917]"
+          className="inline-flex items-center gap-2 font-tile text-xs font-bold uppercase tracking-wider text-[#A39E93] hover:text-[#FFF3D9]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Calendar</span>
@@ -378,14 +377,14 @@ export function DayPage() {
         <div className="flex items-center gap-2">
           <Link
             to={`/day/${prevDate}`}
-            className="inline-flex items-center gap-1 rounded-full border border-[#E7E0D6] bg-white px-3 py-1.5 text-xs font-medium text-[#44403C] hover:bg-[#EFE9DF]"
+            className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-1.5 font-tile text-xs font-bold text-[#FFF3D9] hover:border-[#FFF3D9]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             <span>{prevDate}</span>
           </Link>
           <Link
             to={`/day/${nextDate}`}
-            className="inline-flex items-center gap-1 rounded-full border border-[#E7E0D6] bg-white px-3 py-1.5 text-xs font-medium text-[#44403C] hover:bg-[#EFE9DF]"
+            className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#141414] px-3.5 py-1.5 font-tile text-xs font-bold text-[#FFF3D9] hover:border-[#FFF3D9]"
           >
             <span>{nextDate}</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -396,58 +395,43 @@ export function DayPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-2xl bg-[#F52D45] px-4 py-3 text-sm font-medium text-[#080808]"
         >
           {error}
         </div>
       )}
 
-      {/* Editorial Day Header */}
-      <div
-        className="rounded-3xl border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-xs"
-        style={{ borderTopColor: theme.accent, borderTopWidth: '4px' }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Editorial Day Header Tile */}
+      <div className="rounded-3xl bg-[#FFF3D9] p-6 sm:p-8 text-[#080808] shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span
-              className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider"
-              style={{ backgroundColor: theme.surface, color: theme.ink }}
-            >
+            <span className="rounded-full bg-[#080808] px-3.5 py-1 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9]">
               {weekdayLabel}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-[#78716C]">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#44403C]">
               <Lock className="h-3 w-3" />
               Private by default
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#78716C]">
-            <span>{savingMeta ? 'Saving…' : day ? 'Saved' : 'Empty day'}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#44403C]">
+            <span className="font-tile text-[11px] font-bold uppercase tracking-wider">
+              {savingMeta ? 'Saving…' : day ? 'Saved' : 'Empty day'}
+            </span>
             <button
               type="button"
               onClick={() => void handleShareDay()}
-              className="inline-flex items-center gap-1 rounded-full border border-[#D6CFC4] bg-[#FAF7F2] px-3 py-1 text-[#1C1917] hover:bg-[#EFE9DF] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#477FEA] px-3.5 py-1 font-tile text-[11px] font-bold uppercase tracking-wider text-[#080808] hover:opacity-90 cursor-pointer"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>Share day</span>
             </button>
-            {shareUrl && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
-            <span>
-              Public link ready (only sections &amp; media marked <strong>Public</strong> are visible):{' '}
-              <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                {shareUrl}
-              </a>
-            </span>
-          </div>
-        )}
-
-        {day && (
+            {day && (
               <button
                 type="button"
                 onClick={handleDeleteDay}
                 aria-label="Delete day"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-red-700 hover:bg-red-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-tile text-[11px] font-bold uppercase text-[#F52D45] hover:bg-[#F52D45]/15 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
@@ -456,9 +440,14 @@ export function DayPage() {
           </div>
         </div>
 
-        <h1 className="mt-4 font-editorial text-4xl sm:text-5xl tracking-tight text-[#1C1917]">
-          {fullDateLabel}
-        </h1>
+        <div className="mt-5 flex items-baseline gap-4">
+          <span className="font-tile text-5xl sm:text-6xl font-bold leading-none tracking-tight text-[#080808]">
+            {zeroPaddedDay}
+          </span>
+          <h1 className="font-editorial text-3xl sm:text-5xl tracking-tight text-[#080808]">
+            {fullDateLabel}
+          </h1>
+        </div>
 
         <div className="mt-5 space-y-3">
           <input
@@ -466,22 +455,22 @@ export function DayPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Give this day a title…"
-            className="w-full bg-transparent font-editorial text-2xl sm:text-3xl text-[#1C1917] placeholder:text-[#A8A29E] outline-none"
+            className="w-full bg-transparent font-editorial text-2xl sm:text-3xl text-[#080808] placeholder:text-[#78716C] outline-none"
           />
           <textarea
             rows={2}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="A brief introduction or summary of the day…"
-            className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#57534E] placeholder:text-[#A8A29E] outline-none"
+            className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#44403C] placeholder:text-[#78716C] outline-none"
           />
         </div>
 
         {shareUrl && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#2DD4BF]/25 px-4 py-3 text-xs text-[#080808]">
             <span>
               Public link ready (only sections &amp; media marked <strong>Public</strong> are visible):{' '}
-              <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="underline">
+              <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
                 {shareUrl}
               </a>
             </span>
@@ -489,24 +478,24 @@ export function DayPage() {
         )}
 
         {day && (
-          <p className="mt-4 text-[11px] text-[#A8A29E]">
+          <p className="mt-4 text-[11px] text-[#78716C]">
             Last updated {new Date(day.updatedAt).toLocaleString()}
           </p>
         )}
 
         {/* Tags */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#EFE9DF] pt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#080808]/12 pt-4">
           {day?.tags.map((tag) => (
             <span
               key={tag.id}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-medium text-[#44403C] ring-1 ring-[#E7E0D6]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#080808] px-3 py-1 font-tile text-[11px] font-bold text-[#FFF3D9]"
             >
               <span>#{tag.name}</span>
               <button
                 type="button"
                 aria-label={`Remove tag ${tag.name}`}
                 onClick={() => void handleRemoveTag(tag.id)}
-                className="text-[#78716C] hover:text-red-700 cursor-pointer"
+                className="text-[#A39E93] hover:text-[#F52D45] cursor-pointer"
               >
                 &times;
               </button>
@@ -518,30 +507,30 @@ export function DayPage() {
               value={newTagName}
               onChange={(e) => setNewTagName(e.target.value)}
               placeholder="+ Add tag"
-              className="w-28 rounded-full border border-dashed border-[#D6CFC4] bg-transparent px-3 py-1 text-xs outline-none focus:border-[#1C1917]"
+              className="w-28 rounded-full border border-dashed border-[#080808]/30 bg-transparent px-3 py-1 text-xs text-[#080808] placeholder:text-[#78716C] outline-none focus:border-[#080808]"
             />
           </form>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-3xl border border-[#E7E0D6] bg-white p-10 text-center text-sm text-[#78716C]">
+        <div className="rounded-3xl border border-[#222222] bg-[#141414] p-10 text-center font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
           Loading day…
         </div>
       ) : !day || day.sections.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#D6CFC4] bg-white/70 p-8 text-center">
-          <Sparkles className="mx-auto h-6 w-6 text-[#78716C]" />
-          <h2 className="mt-3 font-editorial text-2xl text-[#1C1917]">
+        <div className="rounded-3xl border border-dashed border-[#333333] bg-[#141414] p-8 text-center">
+          <Sparkles className="mx-auto h-6 w-6 text-[#FFC928]" />
+          <h2 className="mt-3 font-editorial text-3xl text-[#FFF3D9]">
             This date is a blank page.
           </h2>
-          <p className="mt-1 text-sm text-[#57534E]">
+          <p className="mt-1 text-sm text-[#A39E93]">
             Initialize the default journal sections (Learning, Work &amp; Projects, Memories,
             Media, Personal Journal) or add your own.
           </p>
           <button
             type="button"
             onClick={handleStartStory}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] hover:opacity-90 cursor-pointer"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FFC928] px-5 py-2.5 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] hover:opacity-90 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Start today&rsquo;s story</span>
@@ -610,18 +599,18 @@ export function DayPage() {
       {/* Add Custom Section */}
       <form
         onSubmit={handleAddCustomSection}
-        className="flex flex-col gap-2 sm:flex-row sm:items-center rounded-2xl border border-[#E7E0D6] bg-white p-4"
+        className="flex flex-col gap-2 sm:flex-row sm:items-center rounded-2xl border border-[#222222] bg-[#141414] p-4"
       >
         <input
           type="text"
           value={newSectionTitle}
           onChange={(e) => setNewSectionTitle(e.target.value)}
           placeholder="Add a custom section (e.g. Reading List, Sketches, Workout)…"
-          className="flex-1 rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2 text-sm outline-none focus:border-[#1C1917] focus:bg-white"
+          className="flex-1 rounded-xl border border-[#2A2A2A] bg-[#080808] px-3.5 py-2 text-sm text-[#FFF3D9] placeholder:text-[#6E6A61] outline-none focus:border-[#FFF3D9]"
         />
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1C1917] px-5 py-2 text-xs font-medium text-[#FAF7F2] hover:opacity-90 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FFF3D9] px-5 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] hover:opacity-90 cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add section</span>

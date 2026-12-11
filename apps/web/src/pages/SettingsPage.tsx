@@ -75,25 +75,29 @@ export function SettingsPage() {
   }
 
   if (loading) {
-    return <div className="text-sm text-[#78716C]">Loading account settings…</div>;
+    return (
+      <div className="font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
+        Loading account settings…
+      </div>
+    );
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="font-editorial text-4xl text-[#1C1917]">Account Settings</h1>
-        <p className="mt-1 text-sm text-[#78716C]">
-          Manage your profile, public handle, and privacy defaults.
+        <p className="font-tile text-[11px] font-bold uppercase tracking-[0.22em] text-[#A39E93]">
+          Account &amp; Privacy
         </p>
+        <h1 className="mt-1 font-editorial text-4xl sm:text-5xl text-[#FFF3D9]">
+          Account Settings
+        </h1>
       </div>
 
       {status && (
         <div
           role="status"
-          className={`rounded-xl border px-4 py-3 text-sm ${
-            status.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-              : 'border-red-200 bg-red-50 text-red-800'
+          className={`rounded-2xl px-4 py-3 text-sm font-medium text-[#080808] ${
+            status.type === 'success' ? 'bg-[#2DD4BF]' : 'bg-[#F52D45]'
           }`}
         >
           {status.text}
@@ -102,20 +106,22 @@ export function SettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-2xl border border-[#E7E0D6] bg-white p-6 sm:p-8"
+        className="space-y-5 rounded-3xl bg-[#FFF3D9] p-6 sm:p-8 text-[#080808]"
       >
         <div>
-          <label className="block text-sm font-medium text-[#44403C]">Email</label>
+          <label className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
+            Email
+          </label>
           <input
             type="email"
             disabled
             value={profile?.email ?? ''}
-            className="mt-1.5 w-full rounded-xl border border-[#E7E0D6] bg-[#F5F1EA] px-3.5 py-2.5 text-sm text-[#78716C]"
+            className="mt-1.5 w-full rounded-xl border border-[#080808]/15 bg-[#080808]/5 px-3.5 py-2.5 text-sm text-[#44403C]"
           />
         </div>
 
         <div>
-          <label htmlFor="acc-name" className="block text-sm font-medium text-[#44403C]">
+          <label htmlFor="acc-name" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
             Display Name
           </label>
           <input
@@ -124,12 +130,12 @@ export function SettingsPage() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917] focus:bg-white"
+            className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none focus:border-[#080808] focus:bg-white"
           />
         </div>
 
         <div>
-          <label htmlFor="acc-username" className="block text-sm font-medium text-[#44403C]">
+          <label htmlFor="acc-username" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
             Public Handle (optional)
           </label>
           <input
@@ -138,15 +144,15 @@ export function SettingsPage() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="alisha"
-            className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917] focus:bg-white"
+            className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none focus:border-[#080808] focus:bg-white"
           />
-          <p className="mt-1 text-xs text-[#78716C]">
+          <p className="mt-1 text-xs text-[#44403C]">
             3–30 lowercase letters, numbers, hyphens, or underscores.
           </p>
         </div>
 
         <div>
-          <label htmlFor="acc-bio" className="block text-sm font-medium text-[#44403C]">
+          <label htmlFor="acc-bio" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
             Bio
           </label>
           <textarea
@@ -155,7 +161,7 @@ export function SettingsPage() {
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="A short note about your archive…"
-            className="mt-1.5 w-full rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3.5 py-2.5 text-sm outline-none focus:border-[#1C1917] focus:bg-white"
+            className="mt-1.5 w-full rounded-xl border border-[#080808]/20 bg-white/80 px-3.5 py-2.5 text-sm text-[#080808] outline-none focus:border-[#080808] focus:bg-white"
           />
         </div>
 
@@ -164,9 +170,9 @@ export function SettingsPage() {
             type="checkbox"
             checked={isPublicProfile}
             onChange={(e) => setIsPublicProfile(e.target.checked)}
-            className="h-4 w-4 rounded border-[#D6CFC4] accent-[#1C1917]"
+            className="h-4 w-4 rounded border-[#080808]/30 accent-[#080808]"
           />
-          <span className="text-sm text-[#44403C]">
+          <span className="text-sm font-medium text-[#080808]">
             Allow public profile page (only explicitly shared days appear)
           </span>
         </label>
@@ -175,7 +181,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-full bg-[#1C1917] px-6 py-2.5 text-sm font-medium text-[#FAF7F2] transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="rounded-full bg-[#080808] px-6 py-2.5 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9] transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {saving ? 'Saving…' : 'Save changes'}
           </button>
@@ -183,14 +189,14 @@ export function SettingsPage() {
       </form>
 
       {/* Active Sharing Management */}
-      <section className="space-y-4 rounded-2xl border border-[#E7E0D6] bg-white p-6 sm:p-8">
+      <section className="space-y-4 rounded-3xl border border-[#222222] bg-[#141414] p-6 sm:p-8">
         <div>
-          <h2 className="font-editorial text-3xl text-[#1C1917]">Public Sharing</h2>
-          <p className="mt-1 text-xs text-[#78716C]">
+          <h2 className="font-editorial text-3xl text-[#FFF3D9]">Public Sharing</h2>
+          <p className="mt-1 text-xs text-[#A39E93]">
             Create or revoke share links. Only sections and attachments marked Public are visible.
           </p>
           {profile?.isPublicProfile && profile.username && (
-            <p className="mt-2 text-xs text-emerald-800">
+            <p className="mt-2 text-xs text-[#2DD4BF]">
               Public profile URL:{' '}
               <a
                 href={`/u/${profile.username}`}
@@ -209,7 +215,7 @@ export function SettingsPage() {
             type="month"
             value={shareMonth}
             onChange={(e) => setShareMonth(e.target.value)}
-            className="rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3 py-1.5 text-xs"
+            className="rounded-xl border border-[#2A2A2A] bg-[#080808] px-3 py-1.5 text-xs text-[#FFF3D9]"
           />
           <button
             type="button"
@@ -220,7 +226,7 @@ export function SettingsPage() {
               });
               setShares((prev) => [created, ...prev]);
             }}
-            className="rounded-full border border-[#D6CFC4] bg-[#FAF7F2] px-4 py-1.5 text-xs font-medium hover:bg-[#EFE9DF] cursor-pointer"
+            className="rounded-full border border-[#2A2A2A] bg-[#080808] px-4 py-1.5 font-tile text-xs font-bold uppercase text-[#FFF3D9] hover:border-[#FFF3D9] cursor-pointer"
           >
             Share month
           </button>
@@ -233,32 +239,32 @@ export function SettingsPage() {
               });
               setShares((prev) => [created, ...prev]);
             }}
-            className="rounded-full bg-[#1C1917] px-4 py-1.5 text-xs font-medium text-[#FAF7F2] hover:opacity-90 cursor-pointer"
+            className="rounded-full bg-[#477FEA] px-4 py-1.5 font-tile text-xs font-bold uppercase text-[#080808] hover:opacity-90 cursor-pointer"
           >
             Create public archive link
           </button>
         </div>
 
         {shares.length === 0 ? (
-          <p className="text-xs text-[#A8A29E]">No share links created yet.</p>
+          <p className="text-xs text-[#6E6A61]">No share links created yet.</p>
         ) : (
           <div className="space-y-2">
             {shares.map((s) => (
               <div
                 key={s.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E0D6] bg-[#FAF7F2]/60 px-3.5 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#262626] bg-[#080808] px-3.5 py-2.5 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <Link2 className="h-3.5 w-3.5 text-[#78716C]" />
-                  <span className="font-medium uppercase">{s.shareType}</span>
-                  <span className="text-[#57534E]">
+                  <Link2 className="h-3.5 w-3.5 text-[#FFC928]" />
+                  <span className="font-tile font-bold uppercase text-[#FFF3D9]">{s.shareType}</span>
+                  <span className="text-[#A39E93]">
                     {s.date ?? s.yearMonth ?? 'Full public archive'}
                   </span>
                   <a
                     href={`/s/${s.publicToken}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline text-[#2563EB]"
+                    className="underline text-[#477FEA]"
                   >
                     Open
                   </a>
@@ -273,10 +279,10 @@ export function SettingsPage() {
                       });
                       setShares((prev) => prev.map((x) => (x.id === s.id ? updated : x)));
                     }}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${
+                    className={`rounded-full px-2.5 py-0.5 font-tile text-[10px] font-bold uppercase cursor-pointer ${
                       s.isActive
-                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                        : 'bg-white text-[#78716C] ring-1 ring-[#D6CFC4]'
+                        ? 'bg-[#2DD4BF] text-[#080808]'
+                        : 'bg-[#222222] text-[#A39E93]'
                     }`}
                   >
                     {s.isActive ? 'Active (Revoke)' : 'Revoked (Restore)'}
@@ -288,7 +294,7 @@ export function SettingsPage() {
                       await apiRequest(`/api/shares/${s.id}`, { method: 'DELETE' });
                       setShares((prev) => prev.filter((x) => x.id !== s.id));
                     }}
-                    className="rounded-lg p-1 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    className="rounded-lg p-1 text-[#A39E93] hover:text-[#F52D45] cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -300,9 +306,9 @@ export function SettingsPage() {
       </section>
 
       {/* Danger Zone: Account Deletion */}
-      <section className="space-y-3 rounded-2xl border border-red-200 bg-red-50/40 p-6 sm:p-8">
-        <h2 className="font-editorial text-2xl text-red-900">Delete Account</h2>
-        <p className="text-xs leading-relaxed text-red-800/80">
+      <section className="space-y-3 rounded-3xl border border-[#F52D45]/40 bg-[#F52D45]/10 p-6 sm:p-8">
+        <h2 className="font-editorial text-3xl text-[#F52D45]">Delete Account</h2>
+        <p className="text-xs leading-relaxed text-[#FFF3D9]/80">
           Permanently delete your JOUR account, all daily journal entries, notes, tags,
           shares, and stored media files. This action cannot be undone.
         </p>
@@ -314,7 +320,7 @@ export function SettingsPage() {
             await signOut().catch(() => {});
             navigate('/', { replace: true });
           }}
-          className="rounded-full bg-red-700 px-5 py-2 text-xs font-medium text-white hover:bg-red-800 cursor-pointer"
+          className="rounded-full bg-[#F52D45] px-5 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] hover:opacity-90 cursor-pointer"
         >
           Delete my account
         </button>

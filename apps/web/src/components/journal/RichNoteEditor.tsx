@@ -174,14 +174,14 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
   }
 
   return (
-    <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF7F2]/60 p-3 sm:p-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E0D6] pb-2">
+    <div className="rounded-2xl border border-[#080808]/12 bg-white/75 p-3 sm:p-4">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#080808]/10 pb-2">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             title="Heading"
             onClick={() => applyLinePrefix('## ')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <Heading2 className="h-3.5 w-3.5" />
           </button>
@@ -189,7 +189,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Bold"
             onClick={() => applyWrap('**')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <Bold className="h-3.5 w-3.5" />
           </button>
@@ -197,7 +197,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Italic"
             onClick={() => applyWrap('*')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <Italic className="h-3.5 w-3.5" />
           </button>
@@ -205,7 +205,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Bullet list"
             onClick={() => applyLinePrefix('- ')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <List className="h-3.5 w-3.5" />
           </button>
@@ -213,7 +213,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Numbered list"
             onClick={() => applyLinePrefix('1. ')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <ListOrdered className="h-3.5 w-3.5" />
           </button>
@@ -221,7 +221,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Link"
             onClick={() => applyWrap('[', '](https://example.com)')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <LinkIcon className="h-3.5 w-3.5" />
           </button>
@@ -229,20 +229,20 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             title="Inline code"
             onClick={() => applyWrap('`')}
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
             <Code className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[#78716C]">
+          <span className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#57534E]">
             {saving ? 'Saving…' : 'Saved'}
           </span>
           <button
             type="button"
             onClick={() => setPreview((p) => !p)}
-            className="inline-flex items-center gap-1 rounded-full border border-[#D6CFC4] bg-white px-2.5 py-1 text-[11px] font-medium text-[#44403C] hover:bg-[#EFE9DF] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#080808]/20 bg-[#FFF3D9] px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#080808] hover:bg-[#FFC928] cursor-pointer"
           >
             {preview ? <Pencil className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
             <span>{preview ? 'Edit' : 'Preview'}</span>
@@ -251,7 +251,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             type="button"
             aria-label="Delete note"
             onClick={() => onDelete(note.id)}
-            className="rounded-lg p-1.5 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#F52D45]/15 hover:text-[#F52D45] cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -259,11 +259,11 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
       </div>
 
       {preview ? (
-        <div className="min-h-[84px] space-y-1 py-1">
+        <div className="min-h-[84px] space-y-1 py-1 text-[#080808]">
           {content.trim() ? (
             renderSimpleMarkdown(content)
           ) : (
-            <p className="text-sm italic text-[#A8A29E]">Empty note</p>
+            <p className="text-sm italic text-[#78716C]">Empty note</p>
           )}
         </div>
       ) : (
@@ -273,7 +273,7 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Write your thoughts, notes, or snippets…"
-          className="w-full resize-y bg-transparent text-sm leading-relaxed text-[#1C1917] placeholder:text-[#A8A29E] outline-none"
+          className="w-full resize-y bg-transparent text-sm leading-relaxed text-[#080808] placeholder:text-[#78716C] outline-none"
         />
       )}
     </div>

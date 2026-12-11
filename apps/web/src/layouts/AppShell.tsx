@@ -12,48 +12,45 @@ export function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917]">
-      <header className="sticky top-0 z-30 border-b border-[#E7E0D6] bg-[#FAF7F2]/90 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col bg-[#080808] text-[#FFF3D9]">
+      <header className="sticky top-0 z-30 border-b border-[#1E1E1E] bg-[#080808]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link
-              to="/calendar"
-              className="flex items-baseline gap-2.5 group"
-            >
-              <span className="font-editorial text-2xl tracking-tight text-[#1C1917]">
+          <div className="flex items-center gap-5 sm:gap-7">
+            <Link to="/calendar" className="flex items-baseline gap-2.5 group">
+              <span className="font-tile text-xl font-bold tracking-tight text-[#FFF3D9]">
                 JOUR
               </span>
-              <span className="hidden sm:inline text-xs tracking-wide text-[#78716C]">
+              <span className="hidden sm:inline font-editorial italic text-sm text-[#A39E93]">
                 Every day, a story.
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1 sm:gap-2">
+            <nav className="flex items-center gap-1.5">
               <NavLink
                 to="/calendar"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                  `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
                     isActive
-                      ? 'bg-[#1C1917] text-[#FAF7F2]'
-                      : 'text-[#57534E] hover:bg-[#EFE9DF]'
+                      ? 'bg-[#FFF3D9] text-[#080808]'
+                      : 'text-[#A39E93] hover:bg-[#181818] hover:text-[#FFF3D9]'
                   }`
                 }
               >
-                <Calendar className="h-4 w-4" />
+                <Calendar className="h-3.5 w-3.5" />
                 <span>Calendar</span>
               </NavLink>
 
               <NavLink
                 to="/search"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                  `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
                     isActive
-                      ? 'bg-[#1C1917] text-[#FAF7F2]'
-                      : 'text-[#57534E] hover:bg-[#EFE9DF]'
+                      ? 'bg-[#FFF3D9] text-[#080808]'
+                      : 'text-[#A39E93] hover:bg-[#181818] hover:text-[#FFF3D9]'
                   }`
                 }
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Archive</span>
               </NavLink>
             </nav>
@@ -61,7 +58,7 @@ export function AppShell() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             {session?.user && (
-              <span className="hidden md:inline text-sm text-[#57534E]">
+              <span className="hidden md:inline text-xs font-medium text-[#A39E93]">
                 {session.user.name}
               </span>
             )}
@@ -69,22 +66,22 @@ export function AppShell() {
               to="/settings"
               aria-label="Account settings"
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
                   isActive
-                    ? 'bg-[#1C1917] text-[#FAF7F2]'
-                    : 'text-[#57534E] hover:bg-[#EFE9DF]'
+                    ? 'bg-[#FFF3D9] text-[#080808]'
+                    : 'text-[#A39E93] hover:bg-[#181818] hover:text-[#FFF3D9]'
                 }`
               }
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Settings</span>
             </NavLink>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E0D6] bg-white px-3 py-1.5 text-sm font-medium text-[#57534E] transition-colors hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2A2A2A] bg-[#141414] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#A39E93] transition-colors hover:border-[#FFF3D9] hover:text-[#FFF3D9] cursor-pointer"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Log out</span>
             </button>
           </div>

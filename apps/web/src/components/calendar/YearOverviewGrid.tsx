@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { buildMonthGrid, MONTH_THEMES, type CalendarDaySummary } from '@jour/shared';
+import { pickDayCategoryVisual } from '../../styles/category-theme.js';
 
 const MINI_WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -24,32 +25,24 @@ export function YearOverviewGrid({
         return (
           <div
             key={theme.month}
-            className="flex flex-col rounded-2xl border border-[#E7E0D6] bg-white p-4 shadow-xs transition-transform hover:-translate-y-0.5"
-            style={{ backgroundColor: theme.surface }}
+            className="flex flex-col rounded-2xl border border-[#222222] bg-[#141414] p-4 transition-transform hover:-translate-y-0.5 hover:border-[#3A3A3A]"
           >
             <button
               type="button"
               onClick={() => onSelectMonth(theme.month)}
               className="mb-3 flex items-baseline justify-between text-left cursor-pointer group"
             >
-              <span
-                className="font-editorial text-3xl tracking-tight group-hover:underline underline-offset-4"
-                style={{ color: theme.accent }}
-              >
+              <span className="font-tile text-2xl font-bold tracking-tight text-[#FFF3D9] group-hover:text-[#FFC928] transition-colors">
                 {theme.shortName}
               </span>
-              <span className="text-xs font-medium" style={{ color: theme.ink }}>
+              <span className="font-editorial italic text-base text-[#A39E93]">
                 {theme.name}
               </span>
             </button>
 
             <div className="grid grid-cols-7 gap-1 text-center">
               {MINI_WEEKDAYS.map((wd, i) => (
-                <span
-                  key={i}
-                  className="text-[10px] font-semibold opacity-55"
-                  style={{ color: theme.ink }}
-                >
+                <span key={i} className="font-tile text-[10px] font-bold text-[#6E6A61]">
                   {wd}
                 </span>
               ))}
@@ -58,30 +51,25 @@ export function YearOverviewGrid({
                 if (!cell.date || cell.dayOfMonth === null) {
                   return <span key={`empty-${idx}`} className="h-6" />;
                 }
-                const hasEntry = entriesByDate.has(cell.date);
+                const entry = entriesByDate.get(cell.date);
                 const isToday = cell.date === today;
+                const visual = entry
+                  ? pickDayCategoryVisual(entry.sectionTypes, entry.mediaCount)
+                  : null;
 
                 return (
                   <Link
                     key={cell.date}
                     to={`/day/${cell.date}`}
-                    title={cell.date}
-                    className={`flex h-6 items-center justify-center rounded-full text-[11px] font-medium transition-colors ${
-                      isToday
-                        ? 'text-white font-semibold'
-                        : hasEntry
-                          ? 'bg-white/90 text-[#1C1917] ring-1'
-                          : 'text-[#44403C] hover:bg-white/70'
+                    title={entry?.title || cell.date}
+                    style={{
+                      backgroundColor: visual ? visual.bg : '#FFF3D9',
+                    }}
+                    className={`flex h-6 items-center justify-center rounded-md font-tile text-[10px] font-bold text-[#080808] transition-transform hover:scale-105 ${
+                      isToday ? 'ring-2 ring-[#FFC928] ring-offset-1 ring-offset-[#141414]' : ''
                     }`}
-                    style={
-                      isToday
-                        ? { backgroundColor: theme.accent }
-                        : hasEntry
-                          ? { borderColor: theme.accent, boxShadow: `inset 0 0 0 1px ${theme.accent}` }
-                          : undefined
-                    }
                   >
-                    {cell.dayOfMonth}
+                    {String(cell.dayOfMonth).padStart(2, '0')}
                   </Link>
                 );
               })}

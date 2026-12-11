@@ -100,23 +100,23 @@ export function CalendarPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#78716C]">
-            Personal Calendar
+          <p className="font-tile text-[11px] font-bold uppercase tracking-[0.22em] text-[#A39E93]">
+            Personal Archive
           </p>
-          <h1 className="mt-1 font-editorial text-4xl sm:text-5xl tracking-tight text-[#1C1917]">
-            {viewMode === 'month' ? `${currentTheme.name} ${year}` : `${year} Archive`}
+          <h1 className="mt-1 font-editorial text-4xl sm:text-6xl tracking-tight text-[#FFF3D9]">
+            {viewMode === 'month' ? `${currentTheme.name} ${year}` : `${year} Overview`}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full border border-[#E7E0D6] bg-white p-1">
+          <div className="inline-flex rounded-full border border-[#262626] bg-[#141414] p-1">
             <button
               type="button"
               onClick={() => setViewMode('month')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 viewMode === 'month'
-                  ? 'bg-[#1C1917] text-[#FAF7F2]'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
+                  ? 'bg-[#FFF3D9] text-[#080808]'
+                  : 'text-[#A39E93] hover:text-[#FFF3D9]'
               }`}
             >
               <CalendarIcon className="h-3.5 w-3.5" />
@@ -125,10 +125,10 @@ export function CalendarPage() {
             <button
               type="button"
               onClick={() => setViewMode('year')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 viewMode === 'year'
-                  ? 'bg-[#1C1917] text-[#FAF7F2]'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
+                  ? 'bg-[#FFF3D9] text-[#080808]'
+                  : 'text-[#A39E93] hover:text-[#FFF3D9]'
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
@@ -139,28 +139,28 @@ export function CalendarPage() {
           <button
             type="button"
             onClick={handleToday}
-            className="rounded-full border border-[#E7E0D6] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFE9DF] cursor-pointer"
+            className="rounded-full bg-[#FFC928] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] transition-opacity hover:opacity-90 cursor-pointer"
           >
             Today
           </button>
 
-          <div className="inline-flex items-center rounded-full border border-[#E7E0D6] bg-white">
+          <div className="inline-flex items-center rounded-full border border-[#262626] bg-[#141414]">
             <button
               type="button"
               onClick={handlePrev}
               aria-label={viewMode === 'month' ? 'Previous month' : 'Previous year'}
-              className="rounded-l-full p-2 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+              className="rounded-l-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="px-2 text-xs font-medium text-[#57534E] tabular-nums">
+            <span className="px-2.5 font-tile text-xs font-bold text-[#FFF3D9] tabular-nums">
               {year}
             </span>
             <button
               type="button"
               onClick={handleNext}
               aria-label={viewMode === 'month' ? 'Next month' : 'Next year'}
-              className="rounded-r-full p-2 text-[#57534E] hover:bg-[#EFE9DF] hover:text-[#1C1917] cursor-pointer"
+              className="rounded-r-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -171,14 +171,14 @@ export function CalendarPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-2xl bg-[#F52D45] px-4 py-3 text-sm font-medium text-[#080808]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-3xl border border-[#E7E0D6] bg-white p-12 text-center text-sm text-[#78716C]">
+        <div className="rounded-3xl border border-[#222222] bg-[#141414] p-12 text-center font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
           Loading calendar…
         </div>
       ) : viewMode === 'month' ? (

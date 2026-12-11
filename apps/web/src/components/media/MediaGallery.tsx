@@ -110,11 +110,13 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
   }
 
   return (
-    <section className="rounded-3xl border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-xs space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DF] pb-3">
+    <section className="rounded-3xl border border-[#222222] bg-[#141414] p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-3">
         <div>
-          <h2 className="font-editorial text-2xl text-[#1C1917]">Media Gallery</h2>
-          <p className="text-xs text-[#78716C]">
+          <h2 className="font-tile text-lg sm:text-xl font-bold uppercase tracking-tight text-[#FFF3D9]">
+            Media Gallery
+          </h2>
+          <p className="text-xs text-[#A39E93]">
             Photos, videos, voice recordings, PDFs, and documents stored privately in R2.
           </p>
         </div>
@@ -135,7 +137,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-medium text-[#FAF7F2] hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#FFE58F] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] hover:opacity-90 cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Attach media</span>
@@ -148,19 +150,19 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
           {tasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E7E0D6] bg-[#FAF7F2] px-3.5 py-2.5 text-xs"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#2A2A2A] bg-[#080808] px-3.5 py-2.5 text-xs"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-[#1C1917]">{task.file.name}</p>
+                <p className="truncate font-medium text-[#FFF3D9]">{task.file.name}</p>
                 {task.status === 'uploading' ? (
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E7E0D6]">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
                     <div
-                      className="h-full bg-[#1C1917] transition-all"
+                      className="h-full bg-[#FFC928] transition-all"
                       style={{ width: `${task.progress}%` }}
                     />
                   </div>
                 ) : (
-                  <p className="mt-0.5 text-red-700">{task.errorMessage}</p>
+                  <p className="mt-0.5 text-[#F52D45]">{task.errorMessage}</p>
                 )}
               </div>
 
@@ -168,7 +170,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
                 <button
                   type="button"
                   onClick={() => void uploadFile(task.file, task.id)}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#D6CFC4] bg-white px-2.5 py-1 font-medium text-[#1C1917] hover:bg-[#EFE9DF] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#FFF3D9] px-2.5 py-1 font-tile text-[10px] font-bold uppercase text-[#080808] cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   <span>Retry</span>
@@ -180,7 +182,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
       )}
 
       {items.length === 0 ? (
-        <p className="py-4 text-center text-sm text-[#A8A29E]">
+        <p className="py-4 text-center text-sm text-[#6E6A61]">
           No media attached to this day yet.
         </p>
       ) : (
@@ -190,7 +192,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-[#E7E0D6] bg-[#FAF7F2]/60"
+                className="overflow-hidden rounded-2xl bg-[#FFF3D9] text-[#080808]"
               >
                 {item.mediaType === 'image' && (
                   <img
@@ -213,27 +215,27 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
                     href={src}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 hover:bg-[#EFE9DF]/60"
+                    className="flex items-center gap-3 p-4 hover:bg-[#FFE9BE]"
                   >
-                    <FileText className="h-6 w-6 shrink-0 text-[#57534E]" />
-                    <span className="truncate text-sm font-medium text-[#1C1917] underline underline-offset-4">
+                    <FileText className="h-6 w-6 shrink-0 text-[#080808]" />
+                    <span className="truncate text-sm font-medium text-[#080808] underline underline-offset-4">
                       {item.originalFilename}
                     </span>
                   </a>
                 )}
 
-                <div className="flex items-center justify-between gap-2 border-t border-[#E7E0D6] px-3.5 py-2 text-xs text-[#78716C]">
-                  <span className="truncate">
+                <div className="flex items-center justify-between gap-2 border-t border-[#080808]/12 px-3.5 py-2 text-xs text-[#44403C]">
+                  <span className="truncate font-medium">
                     {item.originalFilename} &middot; {formatBytes(item.fileSize)}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => void handleToggleVisibility(item)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium cursor-pointer ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-tile text-[10px] font-bold uppercase cursor-pointer ${
                         item.isPublic
-                          ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                          : 'bg-white text-[#78716C] ring-1 ring-[#E7E0D6]'
+                          ? 'bg-[#2DD4BF] text-[#080808]'
+                          : 'bg-[#080808]/10 text-[#080808]'
                       }`}
                     >
                       {item.isPublic ? <Globe className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
@@ -243,7 +245,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
                       type="button"
                       aria-label={`Delete ${item.originalFilename}`}
                       onClick={() => void handleDelete(item.id)}
-                      className="rounded-lg p-1 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                      className="rounded-lg p-1 text-[#44403C] hover:bg-[#F52D45]/15 hover:text-[#F52D45] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

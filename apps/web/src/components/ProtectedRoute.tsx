@@ -7,8 +7,8 @@ export function ProtectedRoute() {
 
   if (isPending) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2]">
-        <div className="text-sm tracking-widest uppercase text-[#78716C] animate-pulse">
+      <div className="min-h-screen flex items-center justify-center bg-[#080808]">
+        <div className="font-tile text-xs font-bold tracking-[0.25em] uppercase text-[#FFF3D9] animate-pulse">
           Opening your journal…
         </div>
       </div>
