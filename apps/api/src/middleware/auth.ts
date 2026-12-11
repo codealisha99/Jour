@@ -3,7 +3,7 @@ import { createAuth } from '@jour/auth';
 import type { AppEnv } from '../types.js';
 
 export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const auth = createAuth(c.env);
+  const auth = createAuth(c.env, c.get('db'));
   const result = await auth.api.getSession({
     headers: c.req.raw.headers,
   });

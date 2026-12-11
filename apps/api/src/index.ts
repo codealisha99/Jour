@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { createAuth } from '@jour/auth';
+import { createAuth, parseTrustedOrigins } from '@jour/auth';
 import type { AppEnv } from './types.js';
+import { withDatabase } from './middleware/db.js';
 import { accountRoutes } from './routes/account.js';
 import { calendarRoutes } from './routes/calendar.js';
 import { daysRoutes } from './routes/days.js';
@@ -16,9 +17,12 @@ export function createApp() {
   const app = new Hono<AppEnv>();
 
   app.use('/api/*', async (c, next) => {
-    const origin = c.env.WEB_ORIGIN || 'http://localhost:5173';
+    const allowedOrigins = parseTrustedOrigins(c.env.WEB_ORIGIN);
     const corsMiddleware = cors({
-      origin,
+      origin: (requestOrigin) => {
+        if (!requestOrigin) return allowedOrigins[0] ?? 'http://localhost:5173';
+        return allowedOrigins.includes(requestOrigin) ? requestOrigin : '';
+      },
       allowHeaders: ['Content-Type', 'Authorization'],
       allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       credentials: true,
@@ -36,6 +40,8 @@ export function createApp() {
     });
   });
 
+  app.use('/api/*', withDatabase);
+
   app.use(
     '/api/auth/*',
     rateLimit({ bucket: 'auth', limit: 20, windowMs: 60_000, methods: ['POST'] })
@@ -50,7 +56,7 @@ export function createApp() {
   );
 
   app.on(['POST', 'GET'], '/api/auth/*', (c) => {
-    const auth = createAuth(c.env);
+    const auth = createAuth(c.env, c.get('db'));
     return auth.handler(c.req.raw);
   });
 
