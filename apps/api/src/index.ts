@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { createAuth } from '@jour/auth';
 import type { AppEnv } from './types.js';
 import { accountRoutes } from './routes/account.js';
+import { calendarRoutes } from './routes/calendar.js';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -34,6 +35,7 @@ export function createApp() {
   });
 
   app.route('/api/account', accountRoutes);
+  app.route('/api/calendar', calendarRoutes);
 
   app.notFound((c) => {
     return c.json(
