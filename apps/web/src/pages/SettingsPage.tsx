@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { UserProfile } from '@jour/shared';
+import { Link2, Trash2 } from 'lucide-react';
+import type { ShareDto, UserProfile } from '@jour/shared';
 import { apiRequest, ApiClientError } from '../services/api.js';
 
 export function SettingsPage() {
@@ -10,18 +11,24 @@ export function SettingsPage() {
   const [isPublicProfile, setIsPublicProfile] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [shares, setShares] = useState<ShareDto[]>([]);
+  const [shareMonth, setShareMonth] = useState('2026-12');
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     let active = true;
-    apiRequest<UserProfile>('/api/account')
-      .then((data) => {
+    Promise.all([
+      apiRequest<UserProfile>('/api/account'),
+      apiRequest<ShareDto[]>('/api/shares'),
+    ])
+      .then(([data, shareList]) => {
         if (!active) return;
         setProfile(data);
         setName(data.name ?? '');
         setUsername(data.username ?? '');
         setBio(data.bio ?? '');
         setIsPublicProfile(Boolean(data.isPublicProfile));
+        setShares(shareList);
       })
       .catch((err) => {
         if (!active) return;
@@ -171,6 +178,123 @@ export function SettingsPage() {
           </button>
         </div>
       </form>
+
+      {/* Active Sharing Management */}
+      <section className="space-y-4 rounded-2xl border border-[#E7E0D6] bg-white p-6 sm:p-8">
+        <div>
+          <h2 className="font-editorial text-3xl text-[#1C1917]">Public Sharing</h2>
+          <p className="mt-1 text-xs text-[#78716C]">
+            Create or revoke share links. Only sections and attachments marked Public are visible.
+          </p>
+          {profile?.isPublicProfile && profile.username && (
+            <p className="mt-2 text-xs text-emerald-800">
+              Public profile URL:{' '}
+              <a
+                href={`/u/${profile.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                {window.location.origin}/u/{profile.username}
+              </a>
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="month"
+            value={shareMonth}
+            onChange={(e) => setShareMonth(e.target.value)}
+            className="rounded-xl border border-[#D6CFC4] bg-[#FAF7F2] px-3 py-1.5 text-xs"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              const created = await apiRequest<ShareDto>('/api/shares', {
+                method: 'POST',
+                body: JSON.stringify({ shareType: 'month', yearMonth: shareMonth }),
+              });
+              setShares((prev) => [created, ...prev]);
+            }}
+            className="rounded-full border border-[#D6CFC4] bg-[#FAF7F2] px-4 py-1.5 text-xs font-medium hover:bg-[#EFE9DF] cursor-pointer"
+          >
+            Share month
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              const created = await apiRequest<ShareDto>('/api/shares', {
+                method: 'POST',
+                body: JSON.stringify({ shareType: 'profile' }),
+              });
+              setShares((prev) => [created, ...prev]);
+            }}
+            className="rounded-full bg-[#1C1917] px-4 py-1.5 text-xs font-medium text-[#FAF7F2] hover:opacity-90 cursor-pointer"
+          >
+            Create public archive link
+          </button>
+        </div>
+
+        {shares.length === 0 ? (
+          <p className="text-xs text-[#A8A29E]">No share links created yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {shares.map((s) => (
+              <div
+                key={s.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E0D6] bg-[#FAF7F2]/60 px-3.5 py-2.5 text-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <Link2 className="h-3.5 w-3.5 text-[#78716C]" />
+                  <span className="font-medium uppercase">{s.shareType}</span>
+                  <span className="text-[#57534E]">
+                    {s.date ?? s.yearMonth ?? 'Full public archive'}
+                  </span>
+                  <a
+                    href={`/s/${s.publicToken}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-[#2563EB]"
+                  >
+                    Open
+                  </a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const updated = await apiRequest<ShareDto>(`/api/shares/${s.id}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ isActive: !s.isActive }),
+                      });
+                      setShares((prev) => prev.map((x) => (x.id === s.id ? updated : x)));
+                    }}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${
+                      s.isActive
+                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                        : 'bg-white text-[#78716C] ring-1 ring-[#D6CFC4]'
+                    }`}
+                  >
+                    {s.isActive ? 'Active (Revoke)' : 'Revoked (Restore)'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete share"
+                    onClick={async () => {
+                      await apiRequest(`/api/shares/${s.id}`, { method: 'DELETE' });
+                      setShares((prev) => prev.filter((x) => x.id !== s.id));
+                    }}
+                    className="rounded-lg p-1 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
