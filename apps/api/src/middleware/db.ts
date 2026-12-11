@@ -1,10 +1,10 @@
 import type { MiddlewareHandler } from 'hono';
-import { createPgDb, createPgPool } from '@jour/database/pg';
+import { createPgDb } from '@jour/database/pg';
 import type { AppEnv } from '../types.js';
 
 /**
- * Attaches a per-request PostgreSQL Drizzle instance (`PgDatabase`) to Hono context
- * and ensures the Neon serverless Pool is cleanly closed after the response finishes.
+ * Attaches a stateless per-request Neon HTTP Drizzle instance (`PgDatabase`)
+ * to Hono context.
  */
 export const withDatabase: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.env.__TEST_PG_DB) {
@@ -25,18 +25,6 @@ export const withDatabase: MiddlewareHandler<AppEnv> = async (c, next) => {
     );
   }
 
-  const pool = createPgPool(c.env.DATABASE_URL);
-  const db = createPgDb(pool);
-  c.set('db', db);
-
-  try {
-    await next();
-  } finally {
-    try {
-      c.executionCtx.waitUntil(pool.end());
-    } catch {
-      // Fallback for non-Worker test environments without executionCtx
-      await pool.end();
-    }
-  }
+  c.set('db', createPgDb(c.env.DATABASE_URL));
+  await next();
 };
