@@ -8,6 +8,7 @@ import { CalendarPage } from './pages/CalendarPage.js';
 import { DayPage } from './pages/DayPage.js';
 import { SearchPage } from './pages/SearchPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
+import { PublicSharePage } from './pages/PublicSharePage.js';
 
 export function App() {
   return (
@@ -16,6 +17,8 @@ export function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/s/:token" element={<PublicSharePage mode="token" />} />
+        <Route path="/u/:username" element={<PublicSharePage mode="username" />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
