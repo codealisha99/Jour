@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "JOUR — Every day, a story. Personal digital calendar, journal & life archive.",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev:api": "pnpm --filter @jour/api dev",
     "dev:web": "pnpm --filter @jour/web dev",
