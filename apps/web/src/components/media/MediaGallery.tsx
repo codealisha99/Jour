@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { FileText, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { FileText, Globe, Lock, RefreshCw, Trash2, Upload } from 'lucide-react';
 import type { DayMediaDto } from '@jour/shared';
 import { apiRequest } from '../../services/api.js';
 
@@ -15,6 +15,7 @@ interface MediaGalleryProps {
   date: string;
   items: DayMediaDto[];
   onUploaded: (item: DayMediaDto) => void;
+  onTogglePublic: (mediaId: string, isPublic: boolean) => void;
   onDeleted: (mediaId: string) => void;
 }
 
@@ -24,7 +25,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function MediaGallery({ date, items, onUploaded, onDeleted }: MediaGalleryProps) {
+export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDeleted }: MediaGalleryProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [tasks, setTasks] = useState<UploadTask[]>([]);
 
@@ -97,6 +98,15 @@ export function MediaGallery({ date, items, onUploaded, onDeleted }: MediaGaller
   async function handleDelete(mediaId: string) {
     await apiRequest(`/api/media/${mediaId}`, { method: 'DELETE' });
     onDeleted(mediaId);
+  }
+
+  async function handleToggleVisibility(item: DayMediaDto) {
+    const next = !item.isPublic;
+    await apiRequest(`/api/media/${item.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isPublic: next }),
+    });
+    onTogglePublic(item.id, next);
   }
 
   return (
@@ -216,14 +226,28 @@ export function MediaGallery({ date, items, onUploaded, onDeleted }: MediaGaller
                   <span className="truncate">
                     {item.originalFilename} &middot; {formatBytes(item.fileSize)}
                   </span>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${item.originalFilename}`}
-                    onClick={() => void handleDelete(item.id)}
-                    className="rounded-lg p-1 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleVisibility(item)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium cursor-pointer ${
+                        item.isPublic
+                          ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                          : 'bg-white text-[#78716C] ring-1 ring-[#E7E0D6]'
+                      }`}
+                    >
+                      {item.isPublic ? <Globe className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
+                      <span>{item.isPublic ? 'Public' : 'Private'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${item.originalFilename}`}
+                      onClick={() => void handleDelete(item.id)}
+                      className="rounded-lg p-1 text-[#78716C] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
