@@ -28,6 +28,26 @@ export type ContentFormat = 'markdown' | 'html' | 'json';
 export type MediaType = 'image' | 'video' | 'audio' | 'document';
 export type ShareType = 'day' | 'month' | 'profile';
 
+export interface CalendarDaySummary {
+  date: string; // YYYY-MM-DD
+  title: string;
+  summary: string;
+  sectionTypes: SectionType[];
+  noteCount: number;
+  mediaCount: number;
+}
+
+export interface CalendarMonthResponse {
+  year: number;
+  month: number;
+  days: CalendarDaySummary[];
+}
+
+export interface CalendarYearResponse {
+  year: number;
+  days: CalendarDaySummary[];
+}
+
 export interface MonthTheme {
   month: number;
   name: string;
