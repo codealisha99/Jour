@@ -72,7 +72,7 @@ daysRoutes.delete('/:date', async (c) => {
     return c.json({ error: { code: 'INVALID_DATE', message: 'Invalid YYYY-MM-DD date' } }, 400);
   }
   const user = c.get('user');
-  const deleted = await deleteDay(c.env.DB, user.id, date);
+  const deleted = await deleteDay(c.env.DB, c.env.MEDIA_BUCKET, user.id, date);
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Day entry not found' } }, 404);
   }

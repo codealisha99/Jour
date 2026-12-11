@@ -9,6 +9,7 @@ import {
   type MediaType,
   type SectionType,
 } from '@jour/shared';
+import { deleteR2KeysSafely } from './media.js';
 
 function toIso(d: Date): string {
   return d instanceof Date ? d.toISOString() : new Date(d).toISOString();
@@ -126,17 +127,22 @@ export async function ensureDay(
   const now = new Date();
   const dayId = crypto.randomUUID();
 
-  await db.insert(days).values({
-    id: dayId,
-    userId,
-    date,
-    title: options.title ?? '',
-    summary: options.summary ?? '',
-    createdAt: now,
-    updatedAt: now,
-  });
+  const insertResult = await db
+    .insert(days)
+    .values({
+      id: dayId,
+      userId,
+      date,
+      title: options.title ?? '',
+      summary: options.summary ?? '',
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
 
-  if (options.initializeDefaults !== false) {
+  const createdByThisCall = (insertResult.meta?.changes ?? 0) > 0;
+
+  if (createdByThisCall && options.initializeDefaults !== false) {
     await db.insert(sections).values(
       DEFAULT_JOURNAL_SECTIONS.map((sec, idx) => ({
         id: crypto.randomUUID(),
@@ -176,7 +182,12 @@ export async function updateDay(
   return (await getDayDetail(d1, userId, date))!;
 }
 
-export async function deleteDay(d1: D1Database, userId: string, date: string): Promise<boolean> {
+export async function deleteDay(
+  d1: D1Database,
+  bucket: R2Bucket,
+  userId: string,
+  date: string
+): Promise<boolean> {
   const db = createDb(d1);
   const [existing] = await db
     .select({ id: days.id })
@@ -185,6 +196,17 @@ export async function deleteDay(d1: D1Database, userId: string, date: string): P
     .limit(1);
 
   if (!existing) return false;
+
+  // Delete R2 objects before deleting D1 row so partial R2 failures remain retryable
+  const dayMedia = await db
+    .select({ objectKey: media.objectKey })
+    .from(media)
+    .where(and(eq(media.dayId, existing.id), eq(media.userId, userId)));
+
+  await deleteR2KeysSafely(
+    bucket,
+    dayMedia.map((m) => m.objectKey)
+  );
 
   await db.delete(days).where(and(eq(days.id, existing.id), eq(days.userId, userId)));
   return true;

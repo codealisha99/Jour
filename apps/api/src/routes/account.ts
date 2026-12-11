@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { createDb, media as mediaTable, user as userTable } from '@jour/database';
 import type { AppEnv } from '../types.js';
 import { requireAuth } from '../middleware/auth.js';
+import { deleteR2KeysSafely } from '../services/media.js';
 
 const updateAccountSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
@@ -105,9 +106,10 @@ accountRoutes.delete('/', async (c) => {
     .from(mediaTable)
     .where(eq(mediaTable.userId, currentUser.id));
 
-  if (userMedia.length > 0) {
-    await c.env.MEDIA_BUCKET.delete(userMedia.map((m) => m.objectKey));
-  }
+  await deleteR2KeysSafely(
+    c.env.MEDIA_BUCKET,
+    userMedia.map((m) => m.objectKey)
+  );
 
   // 2. Delete user row (cascades sessions, accounts, days, sections, notes, tags, shares)
   await db.delete(userTable).where(eq(userTable.id, currentUser.id));

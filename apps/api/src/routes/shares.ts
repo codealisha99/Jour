@@ -9,6 +9,7 @@ import {
   deleteShare,
   listUserShares,
   resolvePublicMediaByToken,
+  resolvePublicMediaByUsername,
   resolvePublicProfileByUsername,
   resolvePublicShareByToken,
   updateShare,
@@ -77,6 +78,32 @@ publicRoutes.get('/u/:username', async (c) => {
   return c.json({ data });
 });
 
+publicRoutes.get('/u/:username/media/:mediaId', async (c) => {
+  const record = await resolvePublicMediaByUsername(
+    c.env.DB,
+    c.req.param('username'),
+    c.req.param('mediaId')
+  );
+  if (!record) {
+    return c.json({ error: { code: 'NOT_FOUND', message: 'Shared media not found' } }, 404);
+  }
+
+  const object = await c.env.MEDIA_BUCKET.get(record.objectKey);
+  if (!object) {
+    return c.json({ error: { code: 'NOT_FOUND', message: 'Media object missing' } }, 404);
+  }
+
+  return new Response(object.body, {
+    status: 200,
+    headers: {
+      'Content-Type': record.mimeType,
+      'Content-Disposition': `inline; filename="${sanitizeFilename(record.originalFilename)}"`,
+      'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+});
+
 publicRoutes.get('/:token', async (c) => {
   const data = await resolvePublicShareByToken(c.env.DB, c.req.param('token'));
   if (!data) {
@@ -106,6 +133,7 @@ publicRoutes.get('/:token/media/:mediaId', async (c) => {
       'Content-Type': record.mimeType,
       'Content-Disposition': `inline; filename="${sanitizeFilename(record.originalFilename)}"`,
       'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 });

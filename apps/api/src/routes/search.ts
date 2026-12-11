@@ -79,24 +79,28 @@ dayTagsRoutes.delete('/:date/tags/:tagId', async (c) => {
 export const searchRoutes = new Hono<AppEnv>();
 searchRoutes.use('*', requireAuth);
 
-searchRoutes.get('/', async (c) => {
+const searchQuerySchema = z.object({
+  q: z.string().max(200).optional(),
+  year: z.coerce.number().int().min(1900).max(2100).optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  category: z.enum(['learning', 'work', 'memories', 'media', 'journal', 'custom']).optional(),
+  tag: z.string().max(40).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+searchRoutes.get('/', zValidator('query', searchQuerySchema), async (c) => {
   const user = c.get('user');
-  const q = c.req.query('q');
-  const yearRaw = c.req.query('year');
-  const monthRaw = c.req.query('month');
-  const categoryRaw = c.req.query('category') as SectionType | undefined;
-  const tag = c.req.query('tag');
-  const limitRaw = c.req.query('limit');
-  const offsetRaw = c.req.query('offset');
+  const query = c.req.valid('query');
 
   const result = await searchJournal(c.env.DB, user.id, {
-    q,
-    year: yearRaw ? Number(yearRaw) : undefined,
-    month: monthRaw ? Number(monthRaw) : undefined,
-    category: categoryRaw,
-    tag,
-    limit: limitRaw ? Math.min(Number(limitRaw), 100) : 30,
-    offset: offsetRaw ? Number(offsetRaw) : 0,
+    q: query.q,
+    year: query.year,
+    month: query.month,
+    category: query.category as SectionType | undefined,
+    tag: query.tag,
+    limit: query.limit,
+    offset: query.offset,
   });
 
   return c.json({ data: result });

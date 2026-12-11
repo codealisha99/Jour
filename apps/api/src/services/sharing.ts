@@ -353,3 +353,37 @@ export async function resolvePublicMediaByToken(
 
   return mediaRow.media;
 }
+
+export async function resolvePublicMediaByUsername(
+  d1: D1Database,
+  username: string,
+  mediaId: string
+) {
+  const db = createDb(d1);
+  const [owner] = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .where(
+      and(
+        eq(userTable.username, username.toLowerCase()),
+        eq(userTable.isPublicProfile, true)
+      )
+    )
+    .limit(1);
+
+  if (!owner) return null;
+
+  const [mediaRow] = await db
+    .select()
+    .from(media)
+    .where(
+      and(
+        eq(media.id, mediaId),
+        eq(media.userId, owner.id),
+        eq(media.isPublic, true)
+      )
+    )
+    .limit(1);
+
+  return mediaRow ?? null;
+}

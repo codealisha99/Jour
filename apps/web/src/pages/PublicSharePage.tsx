@@ -12,15 +12,18 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
-
     const endpoint =
       mode === 'token' ? `/api/public/${token}` : `/api/public/u/${username}`;
 
-    apiRequest<PublicShareViewDto>(endpoint)
+    Promise.resolve()
+      .then(() => {
+        if (!active) return;
+        setLoading(true);
+        setError(null);
+        return apiRequest<PublicShareViewDto>(endpoint);
+      })
       .then((res) => {
-        if (active) setData(res);
+        if (active && res) setData(res);
       })
       .catch((err) => {
         if (active) {
@@ -35,6 +38,13 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
       active = false;
     };
   }, [mode, token, username]);
+
+  const mediaBaseUrl =
+    mode === 'token' && token
+      ? `/api/public/${encodeURIComponent(token)}/media`
+      : mode === 'username' && username
+        ? `/api/public/u/${encodeURIComponent(username)}/media`
+        : null;
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1917]">
@@ -117,10 +127,10 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
                       </div>
                     ))}
 
-                    {day.media.length > 0 && token && (
+                    {day.media.length > 0 && mediaBaseUrl && (
                       <div className="grid grid-cols-1 gap-4 border-t border-[#EFE9DF] pt-4 sm:grid-cols-2">
                         {day.media.map((m) => {
-                          const src = `/api/public/${token}/media/${m.id}`;
+                          const src = `${mediaBaseUrl}/${m.id}`;
                           return (
                             <div
                               key={m.id}

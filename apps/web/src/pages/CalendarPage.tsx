@@ -27,15 +27,18 @@ export function CalendarPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
-
     const endpoint =
       viewMode === 'month' ? `/api/calendar/${year}/${month}` : `/api/calendar/${year}`;
 
-    apiRequest<CalendarMonthResponse | CalendarYearResponse>(endpoint)
-      .then((res) => {
+    Promise.resolve()
+      .then(() => {
         if (!active) return;
+        setLoading(true);
+        setError(null);
+        return apiRequest<CalendarMonthResponse | CalendarYearResponse>(endpoint);
+      })
+      .then((res) => {
+        if (!active || !res) return;
         setDays(res.days);
       })
       .catch((err) => {

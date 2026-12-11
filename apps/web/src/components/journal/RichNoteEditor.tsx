@@ -111,10 +111,15 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
   const [saving, setSaving] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const lastSavedRef = useRef(note.content);
+  const latestContentRef = useRef(note.content);
 
   useEffect(() => {
-    setContent(note.content);
+    latestContentRef.current = content;
+  }, [content]);
+
+  useEffect(() => {
     lastSavedRef.current = note.content;
+    latestContentRef.current = note.content;
   }, [note.id, note.content]);
 
   useEffect(() => {
@@ -130,6 +135,17 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
     }, 600);
     return () => clearTimeout(timer);
   }, [content, note.id, onSave]);
+
+  // Flush unsaved edits on unmount or blur
+  useEffect(() => {
+    const id = note.id;
+    return () => {
+      if (latestContentRef.current !== lastSavedRef.current) {
+        void onSave(id, latestContentRef.current);
+        lastSavedRef.current = latestContentRef.current;
+      }
+    };
+  }, [note.id, onSave]);
 
   function applyWrap(prefix: string, suffix: string = prefix) {
     const el = textareaRef.current;

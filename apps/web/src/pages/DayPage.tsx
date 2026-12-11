@@ -40,19 +40,32 @@ export function DayPage() {
   const [error, setError] = useState<string | null>(null);
 
   const lastSavedMetaRef = useRef({ title: '', summary: '' });
+  const latestMetaRef = useRef({ title: '', summary: '' });
 
   useEffect(() => {
-    if (!valid) {
-      setLoading(false);
-      return;
-    }
-    let active = true;
-    setLoading(true);
-    setError(null);
+    latestMetaRef.current = { title, summary };
+  }, [title, summary]);
 
-    apiRequest<DayDetailDto | null>(`/api/days/${date}`)
-      .then((data) => {
+  useEffect(() => {
+    let active = true;
+    if (!valid) {
+      Promise.resolve().then(() => {
+        if (active) setLoading(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    Promise.resolve()
+      .then(() => {
         if (!active) return;
+        setLoading(true);
+        setError(null);
+        return apiRequest<DayDetailDto | null>(`/api/days/${date}`);
+      })
+      .then((data) => {
+        if (!active || data === undefined) return;
         setDay(data);
         const t = data?.title ?? '';
         const s = data?.summary ?? '';
@@ -100,6 +113,23 @@ export function DayPage() {
 
     return () => clearTimeout(timer);
   }, [title, summary, date, valid, loading]);
+
+  // Flush pending title/summary edits on unmount/navigation
+  useEffect(() => {
+    if (!valid) return;
+    const targetDate = date;
+    return () => {
+      const latest = latestMetaRef.current;
+      const saved = lastSavedMetaRef.current;
+      if (latest.title !== saved.title || latest.summary !== saved.summary) {
+        void apiRequest(`/api/days/${targetDate}`, {
+          method: 'PATCH',
+          body: JSON.stringify(latest),
+        }).catch(() => {});
+        lastSavedMetaRef.current = { ...latest };
+      }
+    };
+  }, [date, valid]);
 
   async function handleStartStory() {
     setError(null);

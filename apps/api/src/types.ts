@@ -2,6 +2,7 @@ import type { AuthEnv } from '@jour/auth';
 
 export interface AppBindings extends AuthEnv {
   MEDIA_BUCKET: R2Bucket;
+  ASSETS?: Fetcher;
 }
 
 export interface AuthUser {

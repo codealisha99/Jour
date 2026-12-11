@@ -10,6 +10,7 @@ import { notesRoutes } from './routes/notes.js';
 import { mediaRoutes } from './routes/media.js';
 import { dayTagsRoutes, searchRoutes, tagsRoutes } from './routes/search.js';
 import { publicRoutes, sharesRoutes } from './routes/shares.js';
+import { rateLimit } from './middleware/rate-limit.js';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -35,6 +36,19 @@ export function createApp() {
     });
   });
 
+  app.use(
+    '/api/auth/*',
+    rateLimit({ bucket: 'auth', limit: 20, windowMs: 60_000, methods: ['POST'] })
+  );
+  app.use(
+    '/api/media/*',
+    rateLimit({ bucket: 'media', limit: 30, windowMs: 60_000, methods: ['POST', 'PUT'] })
+  );
+  app.use(
+    '/api/public/*',
+    rateLimit({ bucket: 'public', limit: 120, windowMs: 60_000, methods: ['GET'] })
+  );
+
   app.on(['POST', 'GET'], '/api/auth/*', (c) => {
     const auth = createAuth(c.env);
     return auth.handler(c.req.raw);
@@ -53,6 +67,9 @@ export function createApp() {
   app.route('/api/public', publicRoutes);
 
   app.notFound((c) => {
+    if (!c.req.path.startsWith('/api/') && c.env.ASSETS) {
+      return c.env.ASSETS.fetch(c.req.raw);
+    }
     return c.json(
       {
         error: {

@@ -42,3 +42,8 @@
    pnpm --filter @jour/web build
    pnpm --filter @jour/api deploy
    ```
+
+## Security & Rate Limiting Notes
+
+- **Static Assets & SPA Routing:** `apps/api/wrangler.toml` uses `run_worker_first = true` with `binding = "ASSETS"` and `not_found_handling = "single-page-application"`. `/api/*` routes are handled by Hono, and all other routes delegate to `env.ASSETS.fetch`.
+- **Rate Limiting:** `apps/api/src/middleware/rate-limit.ts` enforces sliding-window limits keyed by `CF-Connecting-IP` on `/api/auth/*` (20 POST/min), `/api/media/*` (30 POST/PUT/min), and `/api/public/*` (120 GET/min). For multi-POP global enforcement in production, configure Cloudflare WAF Rate Limiting rules or `[[ratelimits]]` bindings in `wrangler.toml`.

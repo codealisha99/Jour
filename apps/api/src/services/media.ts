@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { createDb, media } from '@jour/database';
+import { createDb, days, media, sections } from '@jour/database';
 import type { DayMediaDto, MediaType } from '@jour/shared';
 import { ensureDay } from './journal.js';
 
@@ -53,17 +53,14 @@ function fromBase64Url(str: string): Uint8Array {
   return out;
 }
 
-async function signHmac(data: string, secret: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
+async function getHmacKey(secret: string, usage: 'sign' | 'verify'): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
     'raw',
-    enc.encode(secret),
+    new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
+    [usage]
   );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data));
-  return toBase64Url(new Uint8Array(sig));
 }
 
 export async function createUploadToken(
@@ -71,8 +68,9 @@ export async function createUploadToken(
   secret: string
 ): Promise<string> {
   const encoded = toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
-  const sig = await signHmac(encoded, secret);
-  return `${encoded}.${sig}`;
+  const key = await getHmacKey(secret, 'sign');
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded));
+  return `${encoded}.${toBase64Url(new Uint8Array(sig))}`;
 }
 
 export async function verifyUploadToken(
@@ -82,10 +80,18 @@ export async function verifyUploadToken(
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts as [string, string];
-  const expectedSig = await signHmac(encoded, secret);
-  if (sig !== expectedSig) return null;
 
   try {
+    const key = await getHmacKey(secret, 'verify');
+    const sigBytes = fromBase64Url(sig);
+    const validSig = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      sigBytes,
+      new TextEncoder().encode(encoded)
+    );
+    if (!validSig) return null;
+
     const json = new TextDecoder().decode(fromBase64Url(encoded));
     const payload = JSON.parse(json) as UploadTokenPayload;
     if (!payload.exp || Date.now() > payload.exp) return null;
@@ -95,27 +101,69 @@ export async function verifyUploadToken(
   }
 }
 
+export async function verifySectionOwnership(
+  d1: D1Database,
+  userId: string,
+  date: string,
+  sectionId: string
+): Promise<boolean> {
+  const db = createDb(d1);
+  const [row] = await db
+    .select({ id: sections.id })
+    .from(sections)
+    .innerJoin(days, eq(sections.dayId, days.id))
+    .where(and(eq(sections.id, sectionId), eq(days.userId, userId), eq(days.date, date)))
+    .limit(1);
+  return Boolean(row);
+}
+
 export async function recordCompletedMedia(
   d1: D1Database,
   payload: UploadTokenPayload
 ): Promise<DayMediaDto> {
-  const day = await ensureDay(d1, payload.userId, payload.date);
   const db = createDb(d1);
+  const [existing] = await db
+    .select()
+    .from(media)
+    .where(and(eq(media.id, payload.mediaId), eq(media.userId, payload.userId)))
+    .limit(1);
+
+  if (existing) {
+    return {
+      id: existing.id,
+      dayId: existing.dayId,
+      sectionId: existing.sectionId,
+      originalFilename: existing.originalFilename,
+      mimeType: existing.mimeType,
+      fileSize: existing.fileSize,
+      mediaType: existing.mediaType as MediaType,
+      isPublic: Boolean(existing.isPublic),
+      createdAt:
+        existing.createdAt instanceof Date
+          ? existing.createdAt.toISOString()
+          : new Date(existing.createdAt).toISOString(),
+    };
+  }
+
+  const day = await ensureDay(d1, payload.userId, payload.date);
   const now = new Date();
 
-  await db.insert(media).values({
-    id: payload.mediaId,
-    userId: payload.userId,
-    dayId: day.id,
-    sectionId: payload.sectionId,
-    objectKey: payload.objectKey,
-    originalFilename: payload.originalFilename,
-    mimeType: payload.mimeType,
-    fileSize: payload.fileSize,
-    mediaType: payload.mediaType,
-    isPublic: false,
-    createdAt: now,
-  });
+  await db
+    .insert(media)
+    .values({
+      id: payload.mediaId,
+      userId: payload.userId,
+      dayId: day.id,
+      sectionId: payload.sectionId,
+      objectKey: payload.objectKey,
+      originalFilename: payload.originalFilename,
+      mimeType: payload.mimeType,
+      fileSize: payload.fileSize,
+      mediaType: payload.mediaType,
+      isPublic: false,
+      createdAt: now,
+    })
+    .onConflictDoNothing();
 
   return {
     id: payload.mediaId,
@@ -159,6 +207,15 @@ export async function updateMediaVisibility(
   return updated ?? null;
 }
 
+export async function deleteR2KeysSafely(bucket: R2Bucket, keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  const CHUNK_SIZE = 1000;
+  for (let i = 0; i < keys.length; i += CHUNK_SIZE) {
+    const chunk = keys.slice(i, i + CHUNK_SIZE);
+    await bucket.delete(chunk);
+  }
+}
+
 export async function deleteOwnedMedia(
   d1: D1Database,
   bucket: R2Bucket,
@@ -168,7 +225,7 @@ export async function deleteOwnedMedia(
   const existing = await getOwnedMedia(d1, userId, mediaId);
   if (!existing) return false;
 
-  await bucket.delete(existing.objectKey);
+  await deleteR2KeysSafely(bucket, [existing.objectKey]);
   const db = createDb(d1);
   await db.delete(media).where(and(eq(media.id, mediaId), eq(media.userId, userId)));
   return true;

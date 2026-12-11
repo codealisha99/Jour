@@ -13,6 +13,7 @@ import {
   recordCompletedMedia,
   sanitizeFilename,
   updateMediaVisibility,
+  verifySectionOwnership,
   verifyUploadToken,
 } from '../services/media.js';
 
@@ -51,6 +52,26 @@ mediaRoutes.post('/upload-url', zValidator('json', uploadUrlSchema), async (c) =
       },
       400
     );
+  }
+
+  if (payload.sectionId) {
+    const ownsSection = await verifySectionOwnership(
+      c.env.DB,
+      user.id,
+      payload.date,
+      payload.sectionId
+    );
+    if (!ownsSection) {
+      return c.json(
+        {
+          error: {
+            code: 'SECTION_NOT_FOUND',
+            message: 'Target section not found for this user and date',
+          },
+        },
+        404
+      );
+    }
   }
 
   const mediaId = crypto.randomUUID();
@@ -97,19 +118,60 @@ mediaRoutes.put('/upload/:token', async (c) => {
     );
   }
 
-  const body = await c.req.arrayBuffer();
-  if (body.byteLength === 0 || body.byteLength > MAX_MEDIA_FILE_SIZE) {
+  const rawBody = c.req.raw.body;
+  if (!rawBody) {
     return c.json(
-      { error: { code: 'INVALID_FILE_SIZE', message: 'Uploaded file size is out of bounds' } },
+      { error: { code: 'INVALID_FILE_SIZE', message: 'Empty upload body' } },
       400
     );
   }
 
-  await c.env.MEDIA_BUCKET.put(verified.objectKey, body, {
-    httpMetadata: {
-      contentType: verified.mimeType,
-    },
-  });
+  const contentLengthHeader = c.req.header('Content-Length');
+  if (contentLengthHeader !== undefined) {
+    const declaredLength = Number(contentLengthHeader);
+    if (!Number.isFinite(declaredLength) || declaredLength <= 0 || declaredLength > MAX_MEDIA_FILE_SIZE) {
+      return c.json(
+        { error: { code: 'INVALID_FILE_SIZE', message: 'Uploaded file size is out of bounds' } },
+        400
+      );
+    }
+  }
+
+  let receivedBytes = 0;
+  const sizeGuardedStream = rawBody.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        receivedBytes += chunk.byteLength;
+        if (receivedBytes > MAX_MEDIA_FILE_SIZE) {
+          controller.error(new Error('FILE_TOO_LARGE'));
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+      flush(controller) {
+        if (receivedBytes === 0) {
+          controller.error(new Error('EMPTY_FILE'));
+        }
+      },
+    })
+  );
+
+  try {
+    await c.env.MEDIA_BUCKET.put(verified.objectKey, sizeGuardedStream, {
+      httpMetadata: {
+        contentType: verified.mimeType,
+      },
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('FILE_TOO_LARGE') || msg.includes('EMPTY_FILE')) {
+      return c.json(
+        { error: { code: 'INVALID_FILE_SIZE', message: 'Uploaded file size is out of bounds' } },
+        400
+      );
+    }
+    throw err;
+  }
 
   return c.json({ data: { uploaded: true, objectKey: verified.objectKey } });
 });
@@ -162,6 +224,7 @@ mediaRoutes.get('/:id', async (c) => {
       'Content-Type': record.mimeType,
       'Content-Disposition': `inline; filename="${sanitizeFilename(record.originalFilename)}"`,
       'Cache-Control': 'private, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 });
