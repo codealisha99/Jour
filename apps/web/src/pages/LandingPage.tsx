@@ -1,36 +1,72 @@
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Camera, Heart, Sparkles } from 'lucide-react';
 import { useSession } from '../lib/auth-client.js';
+import { JourCard } from '../components/ui/JourCard.js';
 
-const SHOWCASE_TILES: Array<{
+interface ShowcaseTile {
   num: string;
   bg: string;
   title?: string;
+  category?: string;
+  excerpt?: string;
   icon?: 'learning' | 'memories' | 'media';
   empty?: boolean;
-}> = [
+}
+
+const SHOWCASE_TILES: ShowcaseTile[] = [
   { num: '', bg: '#080808', empty: true },
   { num: '', bg: '#080808', empty: true },
   { num: '01', bg: '#FFF3D9' },
   { num: '02', bg: '#FFF3D9' },
-  { num: '03', bg: '#477FEA', title: 'STUDY NOTES', icon: 'learning' },
+  {
+    num: '03',
+    bg: '#477FEA',
+    title: 'STUDY NOTES',
+    category: 'Learning',
+    excerpt: 'Studied Cloudflare D1 SQLite migrations, foreign keys, and zero-downtime schema evolution.',
+    icon: 'learning',
+  },
   { num: '04', bg: '#FFF3D9' },
   { num: '05', bg: '#FFF3D9' },
   { num: '06', bg: '#FFF3D9' },
   { num: '07', bg: '#FFF3D9' },
   { num: '08', bg: '#FFF3D9' },
-  { num: '09', bg: '#F52D45', title: 'DINNER PARTY', icon: 'memories' },
-  { num: '10', bg: '#FFE58F', title: 'FIRST FROST', icon: 'media' },
+  {
+    num: '09',
+    bg: '#F52D45',
+    title: 'DINNER PARTY',
+    category: 'Memories',
+    excerpt: 'Cooked roasted tomato soup for friends; stayed up talking until midnight.',
+    icon: 'memories',
+  },
+  {
+    num: '10',
+    bg: '#FFE58F',
+    title: 'FIRST FROST',
+    category: 'Photos & Videos',
+    excerpt: 'Morning walk through the park—attached 4 film photographs and a 30s voice memo.',
+    icon: 'media',
+  },
   { num: '11', bg: '#FFF3D9' },
-  { num: '12', bg: '#FFC928', title: 'SHIPPED V1' },
+  {
+    num: '12',
+    bg: '#FFC928',
+    title: 'SHIPPED V1',
+    category: 'Work & Projects',
+    excerpt: 'Deployed the new editorial calendar grid and verified all 23 integration tests.',
+  },
 ];
 
 export function LandingPage() {
   const { data: session, isPending } = useSession();
+  const [selectedNum, setSelectedNum] = useState<string>('03');
 
   if (!isPending && session?.user) {
     return <Navigate to="/calendar" replace />;
   }
+
+  const activeTile = SHOWCASE_TILES.find((t) => t.num === selectedNum && t.title) ?? SHOWCASE_TILES[4]!;
 
   return (
     <div className="min-h-screen bg-[#080808] text-[#FFF3D9]">
@@ -89,11 +125,11 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Poster-Grid Calendar Preview */}
-        <section className="mt-16">
-          <div className="mb-4 flex items-center justify-between">
+        {/* Interactive Poster-Grid Calendar Preview */}
+        <section className="mt-16 space-y-4">
+          <div className="flex items-center justify-between">
             <span className="font-tile text-[11px] font-bold uppercase tracking-[0.2em] text-[#A39E93]">
-              Black Canvas &middot; Cream Tiles &middot; Living Stories
+              Tap any colored tile to open its compartment
             </span>
             <span className="font-editorial italic text-sm text-[#A39E93]">
               December Preview
@@ -105,12 +141,21 @@ export function LandingPage() {
               tile.empty ? (
                 <div key={idx} className="min-h-[64px] sm:min-h-[112px]" />
               ) : (
-                <div
+                <button
                   key={idx}
+                  type="button"
+                  disabled={!tile.title}
+                  onClick={() => tile.title && setSelectedNum(tile.num)}
                   style={{ backgroundColor: tile.bg }}
-                  className="flex min-h-[64px] sm:min-h-[112px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-[#080808]"
+                  className={`flex min-h-[64px] sm:min-h-[112px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-left text-[#080808] transition-transform duration-150 ${
+                    tile.title ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'
+                  } ${
+                    selectedNum === tile.num
+                      ? 'ring-2 ring-[#FFF3D9] ring-offset-2 ring-offset-[#080808]'
+                      : ''
+                  }`}
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between w-full">
                     <span className="font-tile text-sm sm:text-2xl font-bold leading-none">
                       {tile.num}
                     </span>
@@ -123,38 +168,61 @@ export function LandingPage() {
                       {tile.title}
                     </span>
                   )}
-                </div>
+                </button>
               )
             )}
           </div>
+
+          <JourCard variant="dark" className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="rounded-full px-2.5 py-0.5 font-tile text-[10px] font-bold uppercase tracking-wider text-[#080808]"
+                  style={{ backgroundColor: activeTile.bg }}
+                >
+                  DEC {activeTile.num} &middot; {activeTile.category}
+                </span>
+                <span className="font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9]">
+                  {activeTile.title}
+                </span>
+              </div>
+              <p className="text-sm text-[#A39E93]">{activeTile.excerpt}</p>
+            </div>
+            <Link
+              to="/register"
+              className="shrink-0 rounded-full bg-[#FFF3D9] px-4 py-2 font-tile text-[11px] font-bold uppercase tracking-wider text-[#080808] hover:bg-[#FFE9BE]"
+            >
+              Create yours
+            </Link>
+          </JourCard>
         </section>
 
         {/* Feature Cards */}
         <section className="mt-16 grid gap-4 md:grid-cols-3">
-          <div className="rounded-3xl bg-[#FFF3D9] p-6 text-[#080808]">
+          <JourCard variant="cream" className="p-6">
             <CalendarDays className="h-5 w-5 text-[#F52D45]" />
             <h2 className="mt-4 font-editorial text-3xl">Dedicated daily pages</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#44403C]">
               Select any tile to open its private container for learning notes, project
               logs, memories, and reflections.
             </p>
-          </div>
-          <div className="rounded-3xl bg-[#477FEA] p-6 text-[#080808]">
+          </JourCard>
+          <JourCard variant="accent" accentColor="#477FEA" className="p-6">
             <Camera className="h-5 w-5 text-[#080808]" />
             <h2 className="mt-4 font-editorial text-3xl">Media as a first-class memory</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
               Attach photographs, videos, voice recordings, and documents directly to the
               days they belong to.
             </p>
-          </div>
-          <div className="rounded-3xl bg-[#FFC928] p-6 text-[#080808]">
+          </JourCard>
+          <JourCard variant="accent" accentColor="#FFC928" className="p-6">
             <BookOpen className="h-5 w-5 text-[#080808]" />
             <h2 className="mt-4 font-editorial text-3xl">Private by default</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
               Keep everything private, or publish selected days, sections, and photos with
               revocable links.
             </p>
-          </div>
+          </JourCard>
         </section>
 
         <footer className="mt-20 flex items-center justify-between border-t border-[#1E1E1E] pt-8 text-xs text-[#6E6A61]">
