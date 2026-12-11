@@ -3,7 +3,6 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { createDb, user, session, account, verification } from '@jour/database';
 import {
   createPgDb,
-  createPgPool,
   type PgDatabase,
   user as pgUser,
   session as pgSession,
@@ -54,8 +53,7 @@ export function createAuth(env: AuthEnv, existingPgDb?: PgDatabase) {
       },
     });
   } else if (env.DATABASE_URL) {
-    const pool = createPgPool(env.DATABASE_URL);
-    const pgDb = createPgDb(pool);
+    const pgDb = createPgDb(env.DATABASE_URL);
     adapter = drizzleAdapter(pgDb, {
       provider: 'pg',
       schema: {
