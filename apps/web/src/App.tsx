@@ -4,7 +4,8 @@ import { AppShell } from './layouts/AppShell.js';
 import { LandingPage } from './pages/LandingPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
-import { CalendarPlaceholderPage } from './pages/CalendarPlaceholderPage.js';
+import { CalendarPage } from './pages/CalendarPage.js';
+import { DayStubPage } from './pages/DayStubPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 
 export function App() {
@@ -17,8 +18,9 @@ export function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            <Route path="/calendar" element={<CalendarPlaceholderPage />} />
-            <Route path="/search" element={<CalendarPlaceholderPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/day/:date" element={<DayStubPage />} />
+            <Route path="/search" element={<CalendarPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
