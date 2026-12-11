@@ -9,6 +9,7 @@ import { sectionsRoutes } from './routes/sections.js';
 import { notesRoutes } from './routes/notes.js';
 import { mediaRoutes } from './routes/media.js';
 import { dayTagsRoutes, searchRoutes, tagsRoutes } from './routes/search.js';
+import { publicRoutes, sharesRoutes } from './routes/shares.js';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -48,6 +49,8 @@ export function createApp() {
   app.route('/api/media', mediaRoutes);
   app.route('/api/tags', tagsRoutes);
   app.route('/api/search', searchRoutes);
+  app.route('/api/shares', sharesRoutes);
+  app.route('/api/public', publicRoutes);
 
   app.notFound((c) => {
     return c.json(
