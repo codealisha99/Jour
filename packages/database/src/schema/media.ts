@@ -1,6 +1,6 @@
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { user } from './auth.js';
-import { days, sections } from './journal.js';
+import { user } from './auth';
+import { days, sections } from './journal';
 
 export const media = sqliteTable(
   'media',

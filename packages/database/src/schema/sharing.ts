@@ -1,6 +1,6 @@
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { user } from './auth.js';
-import { days } from './journal.js';
+import { user } from './auth';
+import { days } from './journal';
 
 export const shares = sqliteTable(
   'shares',

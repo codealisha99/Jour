@@ -1,5 +1,5 @@
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { user } from './auth.js';
+import { user } from './auth';
 
 export const days = sqliteTable(
   'days',

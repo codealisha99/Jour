@@ -1,9 +1,9 @@
 import { drizzle } from 'drizzle-orm/d1';
-import * as schema from './schema/index.js';
+import * as schema from './schema/index';
 
 export function createDb(d1: D1Database) {
   return drizzle(d1, { schema });
 }
 
 export type Database = ReturnType<typeof createDb>;
-export * from './schema/index.js';
+export * from './schema/index';
