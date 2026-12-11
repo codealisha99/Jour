@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Briefcase, Camera, Feather, Heart, Layers, Plus } from 'lucide-react';
 import {
@@ -29,6 +30,7 @@ interface MonthGridProps {
 export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps) {
   const theme = MONTH_THEMES[month - 1]!;
   const cells = buildMonthGrid(year, month);
+  const [activeCategory, setActiveCategory] = useState<SectionType | null>(null);
 
   return (
     <div className="space-y-4">
@@ -42,17 +44,29 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-[#A39E93]">
-            {(['learning', 'work', 'memories', 'journal'] as SectionType[]).map((cat) => (
-              <span key={cat} className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: CATEGORY_VISUALS[cat].bg }}
-                />
-                <span>{CATEGORY_VISUALS[cat].label}</span>
-              </span>
-            ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+            {(['learning', 'work', 'memories', 'journal'] as SectionType[]).map((cat) => {
+              const selected = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory((prev) => (prev === cat ? null : cat))}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    selected
+                      ? 'bg-[#FFF3D9] text-[#080808]'
+                      : 'border border-[#242424] bg-[#141414] text-[#A39E93] hover:text-[#FFF3D9]'
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: CATEGORY_VISUALS[cat].bg }}
+                  />
+                  <span>{CATEGORY_VISUALS[cat].label}</span>
+                </button>
+              );
+            })}
           </div>
           <span className="rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-widest text-[#FFF3D9]">
             {entriesByDate.size} {entriesByDate.size === 1 ? 'story' : 'stories'}
@@ -87,15 +101,18 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
           const Icon = primaryType ? CATEGORY_ICONS[primaryType] : null;
 
           const tileBg = visual ? visual.bg : '#FFF3D9';
+          const dimmed =
+            activeCategory !== null &&
+            (!entry || !entry.sectionTypes.includes(activeCategory));
 
           return (
             <Link
               key={cell.date}
               to={`/day/${cell.date}`}
               style={{ backgroundColor: tileBg }}
-              className={`group relative flex min-h-[68px] sm:min-h-[126px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-[#080808] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg ${
+              className={`group relative flex min-h-[68px] sm:min-h-[126px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-[#080808] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC928] ${
                 isToday ? 'ring-2 sm:ring-3 ring-[#FFC928] ring-offset-2 ring-offset-[#080808]' : ''
-              }`}
+              } ${dimmed ? 'opacity-25' : ''}`}
             >
               <div className="flex items-start justify-between gap-1">
                 <span className="font-tile text-base sm:text-2xl font-bold leading-none tracking-tight text-[#080808]">
