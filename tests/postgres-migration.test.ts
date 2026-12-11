@@ -1,3 +1,4 @@
+import type { PGlite } from '@electric-sql/pglite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../apps/api/src/index.js';
 import type { AppBindings } from '../apps/api/src/types.js';
@@ -19,6 +20,7 @@ function extractCookieHeader(res: Response): string {
 
 describe('PostgreSQL Migration: Transactions, Concurrency & Better Auth', () => {
   let pgDb: PgDatabase;
+  let pglite: PGlite;
   let closeDb: () => Promise<void>;
   let env: AppBindings;
   const app = createApp();
@@ -26,6 +28,7 @@ describe('PostgreSQL Migration: Transactions, Concurrency & Better Auth', () => 
   beforeEach(async () => {
     const testDb = await createTestPg();
     pgDb = testDb.db;
+    pglite = testDb.pglite;
     closeDb = testDb.close;
     env = {
       DB: {} as D1Database,
@@ -185,5 +188,77 @@ describe('PostgreSQL Migration: Transactions, Concurrency & Better Auth', () => 
       env
     );
     expect(afterSignOut.status).toBe(401);
+  });
+
+  it('atomically rolls back ensureDay CTE day insertion if section insertion fails', async () => {
+    const userId = 'pg-cte-rollback-user';
+    const now = new Date();
+    await pgDb.insert(userTable).values({
+      id: userId,
+      name: 'Rollback User',
+      email: 'rollback@example.com',
+      emailVerified: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await pglite.exec(`
+      CREATE OR REPLACE FUNCTION fail_section_insert() RETURNS trigger AS $$
+      BEGIN
+        RAISE EXCEPTION 'Simulated section insert failure';
+      END;
+      $$ LANGUAGE plpgsql;
+      CREATE TRIGGER trg_fail_section_insert
+      BEFORE INSERT ON sections
+      FOR EACH ROW EXECUTE FUNCTION fail_section_insert();
+    `);
+
+    await expect(
+      ensureDay(pgDb, userId, '2026-12-21', { title: 'Should Rollback' })
+    ).rejects.toThrow('Simulated section insert failure');
+
+    const dayRows = await pgDb.select().from(days).where(eq(days.userId, userId));
+    expect(dayRows).toHaveLength(0);
+  });
+
+  it('creates 5 ordered default sections once per user/date and isolates different users and dates', async () => {
+    const now = new Date();
+    await pgDb.insert(userTable).values([
+      {
+        id: 'user-1',
+        name: 'User One',
+        email: 'u1@example.com',
+        emailVerified: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: 'user-2',
+        name: 'User Two',
+        email: 'u2@example.com',
+        emailVerified: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const first = await ensureDay(pgDb, 'user-1', '2026-12-22', { title: 'Day 1' });
+    const repeated = await ensureDay(pgDb, 'user-1', '2026-12-22', { title: 'Ignored' });
+    const otherDate = await ensureDay(pgDb, 'user-1', '2026-12-23', { title: 'Day 2' });
+    const otherUser = await ensureDay(pgDb, 'user-2', '2026-12-22', { title: 'User 2 Day' });
+
+    expect(repeated.id).toBe(first.id);
+    expect(repeated.title).toBe('Day 1');
+    expect(first.sections.map((s) => s.sectionType)).toEqual([
+      'learning',
+      'work',
+      'memories',
+      'media',
+      'journal',
+    ]);
+    expect(repeated.sections).toHaveLength(5);
+    expect(otherDate.id).not.toBe(first.id);
+    expect(otherUser.id).not.toBe(first.id);
+    expect(otherUser.sections).toHaveLength(5);
   });
 });
