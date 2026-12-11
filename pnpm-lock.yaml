@@ -50,9 +50,12 @@ importers:
       '@jour/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@neondatabase/serverless':
+        specifier: ^1.2.2
+        version: 1.2.2
       drizzle-orm:
         specifier: ^0.39.0
-        version: 0.39.3(@cloudflare/workers-types@4.20260702.1)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9)
+        version: 0.39.3(@cloudflare/workers-types@4.20260702.1)(@neondatabase/serverless@1.2.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9)
       hono:
         specifier: ^4.7.4
         version: 4.13.24
@@ -125,9 +128,12 @@ importers:
 
   packages/database:
     dependencies:
+      '@neondatabase/serverless':
+        specifier: ^1.2.2
+        version: 1.2.2
       drizzle-orm:
         specifier: ^0.39.0
-        version: 0.39.3(@cloudflare/workers-types@4.20260702.1)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9)
+        version: 0.39.3(@cloudflare/workers-types@4.20260702.1)(@neondatabase/serverless@1.2.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^4.20250214.0
@@ -1153,6 +1159,10 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@neondatabase/serverless@1.2.2':
+    resolution: {integrity: sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg==}
+    engines: {node: '>=19.0.0'}
 
   '@noble/ciphers@2.5.0':
     resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
@@ -3437,6 +3447,8 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
+  '@neondatabase/serverless@1.2.2': {}
+
   '@noble/ciphers@2.5.0': {}
 
   '@noble/hashes@2.5.0': {}
@@ -3980,9 +3992,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.39.3(@cloudflare/workers-types@4.20260702.1)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9):
+  drizzle-orm@0.39.3(@cloudflare/workers-types@4.20260702.1)(@neondatabase/serverless@1.2.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@11.10.0)(kysely@0.29.9):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260702.1
+      '@neondatabase/serverless': 1.2.2
       '@types/better-sqlite3': 7.6.13
       better-sqlite3: 11.10.0
       kysely: 0.29.9

@@ -15,6 +15,7 @@
     "@jour/auth": "workspace:*",
     "@jour/database": "workspace:*",
     "@jour/shared": "workspace:*",
+    "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.39.0",
     "hono": "^4.7.4",
     "zod": "^3.24.2"
