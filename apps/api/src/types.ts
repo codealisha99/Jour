@@ -1,8 +1,10 @@
 import type { AuthEnv } from '@jour/auth';
+import type { PgDatabase } from '@jour/database/pg';
 
 export interface AppBindings extends AuthEnv {
   MEDIA_BUCKET: R2Bucket;
   ASSETS?: Fetcher;
+  __TEST_PG_DB?: PgDatabase;
 }
 
 export interface AuthUser {
@@ -26,6 +28,7 @@ export interface AuthSession {
 }
 
 export interface AppVariables {
+  db: PgDatabase;
   user: AuthUser;
   session: AuthSession;
 }
