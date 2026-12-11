@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Calendar, LogOut, Search, Settings } from 'lucide-react';
 import { signOut, useSession } from '../lib/auth-client.js';
+import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
 export function AppShell() {
   const { data: session } = useSession();
@@ -16,7 +17,8 @@ export function AppShell() {
       <header className="sticky top-0 z-30 border-b border-[#1E1E1E] bg-[#080808]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-5 sm:gap-7">
-            <Link to="/calendar" className="flex items-baseline gap-2.5 group">
+            <Link to="/calendar" className="flex items-center gap-2.5 group">
+              <JourLogoMark size={28} />
               <span className="font-tile text-xl font-bold tracking-tight text-[#FFF3D9]">
                 JOUR
               </span>

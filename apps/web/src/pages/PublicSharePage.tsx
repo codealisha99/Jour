@@ -4,6 +4,7 @@ import { FileText, Globe } from 'lucide-react';
 import type { PublicShareViewDto } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
 import { CATEGORY_VISUALS } from '../styles/category-theme.js';
+import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
 export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
   const { token, username } = useParams<{ token?: string; username?: string }>();
@@ -51,8 +52,9 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
     <div className="min-h-screen bg-[#080808] text-[#FFF3D9]">
       <header className="border-b border-[#1E1E1E] bg-[#080808]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="font-tile text-xl font-bold tracking-tight text-[#FFF3D9]">
-            JOUR
+          <Link to="/" className="inline-flex items-center gap-2.5 font-tile text-xl font-bold tracking-tight text-[#FFF3D9]">
+            <JourLogoMark size={28} />
+            <span>JOUR</span>
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-wider text-[#FFF3D9]">
             <Globe className="h-3.5 w-3.5 text-[#2DD4BF]" />

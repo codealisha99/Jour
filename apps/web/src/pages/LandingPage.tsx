@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Camera, Heart, Sparkles } from 'lucide-react';
 import { useSession } from '../lib/auth-client.js';
 import { JourCard } from '../components/ui/JourCard.js';
+import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
 interface ShowcaseTile {
   num: string;
@@ -71,7 +72,8 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-[#080808] text-[#FFF3D9]">
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-baseline gap-3">
+        <div className="flex items-center gap-3">
+          <JourLogoMark size={32} />
           <span className="font-tile text-2xl font-bold tracking-tight text-[#FFF3D9]">
             JOUR
           </span>

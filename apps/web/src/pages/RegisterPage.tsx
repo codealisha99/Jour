@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signIn, signUp } from '../lib/auth-client.js';
+import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -45,8 +46,9 @@ export function RegisterPage() {
   return (
     <div className="min-h-screen flex flex-col justify-center bg-[#080808] px-4 py-12">
       <div className="mx-auto w-full max-w-md rounded-3xl bg-[#FFF3D9] p-8 text-[#080808] shadow-xl">
-        <Link to="/" className="font-tile text-2xl font-bold tracking-tight text-[#080808]">
-          JOUR
+        <Link to="/" className="inline-flex items-center gap-2.5 font-tile text-2xl font-bold tracking-tight text-[#080808]">
+          <JourLogoMark size={30} />
+          <span>JOUR</span>
         </Link>
         <h1 className="mt-4 font-editorial text-4xl text-[#080808]">Begin your archive</h1>
         <p className="mt-1 text-sm text-[#44403C]">
