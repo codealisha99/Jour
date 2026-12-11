@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Link2, Trash2 } from 'lucide-react';
 import type { ShareDto, UserProfile } from '@jour/shared';
 import { apiRequest, ApiClientError } from '../services/api.js';
+import { signOut } from '../lib/auth-client.js';
 
 export function SettingsPage() {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -294,6 +297,27 @@ export function SettingsPage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Danger Zone: Account Deletion */}
+      <section className="space-y-3 rounded-2xl border border-red-200 bg-red-50/40 p-6 sm:p-8">
+        <h2 className="font-editorial text-2xl text-red-900">Delete Account</h2>
+        <p className="text-xs leading-relaxed text-red-800/80">
+          Permanently delete your JOUR account, all daily journal entries, notes, tags,
+          shares, and stored media files. This action cannot be undone.
+        </p>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!window.confirm('Permanently delete your account and all journal data?')) return;
+            await apiRequest('/api/account', { method: 'DELETE' });
+            await signOut().catch(() => {});
+            navigate('/', { replace: true });
+          }}
+          className="rounded-full bg-red-700 px-5 py-2 text-xs font-medium text-white hover:bg-red-800 cursor-pointer"
+        >
+          Delete my account
+        </button>
       </section>
     </div>
   );
