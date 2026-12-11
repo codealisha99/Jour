@@ -41,7 +41,7 @@ calendarRoutes.get('/:year/:month', async (c) => {
   const user = c.get('user');
   const startDate = formatDateString(year, month, 1);
   const endDate = formatDateString(year, month, getDaysInMonth(year, month));
-  const days = await getCalendarSummariesInRange(c.env.DB, user.id, startDate, endDate);
+  const days = await getCalendarSummariesInRange(c.get('db'), user.id, startDate, endDate);
 
   return c.json({
     data: {
@@ -70,7 +70,7 @@ calendarRoutes.get('/:year', async (c) => {
   const user = c.get('user');
   const startDate = formatDateString(year, 1, 1);
   const endDate = formatDateString(year, 12, 31);
-  const days = await getCalendarSummariesInRange(c.env.DB, user.id, startDate, endDate);
+  const days = await getCalendarSummariesInRange(c.get('db'), user.id, startDate, endDate);
 
   return c.json({
     data: {

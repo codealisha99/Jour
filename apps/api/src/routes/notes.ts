@@ -19,7 +19,7 @@ notesRoutes.patch('/:id', zValidator('json', updateNoteSchema), async (c) => {
   const user = c.get('user');
   const noteId = c.req.param('id');
   const payload = c.req.valid('json');
-  const updated = await updateNote(c.env.DB, user.id, noteId, payload);
+  const updated = await updateNote(c.get('db'), user.id, noteId, payload);
   if (!updated) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Note not found' } }, 404);
   }
@@ -29,7 +29,7 @@ notesRoutes.patch('/:id', zValidator('json', updateNoteSchema), async (c) => {
 notesRoutes.delete('/:id', async (c) => {
   const user = c.get('user');
   const noteId = c.req.param('id');
-  const deleted = await deleteNote(c.env.DB, user.id, noteId);
+  const deleted = await deleteNote(c.get('db'), user.id, noteId);
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Note not found' } }, 404);
   }

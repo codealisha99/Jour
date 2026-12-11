@@ -24,7 +24,7 @@ sectionsRoutes.patch('/:id', zValidator('json', updateSectionSchema), async (c) 
   const user = c.get('user');
   const sectionId = c.req.param('id');
   const payload = c.req.valid('json');
-  const updated = await updateSection(c.env.DB, user.id, sectionId, payload);
+  const updated = await updateSection(c.get('db'), user.id, sectionId, payload);
   if (!updated) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Section not found' } }, 404);
   }
@@ -34,7 +34,7 @@ sectionsRoutes.patch('/:id', zValidator('json', updateSectionSchema), async (c) 
 sectionsRoutes.delete('/:id', async (c) => {
   const user = c.get('user');
   const sectionId = c.req.param('id');
-  const deleted = await deleteSection(c.env.DB, user.id, sectionId);
+  const deleted = await deleteSection(c.get('db'), user.id, sectionId);
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Section not found' } }, 404);
   }
@@ -45,7 +45,7 @@ sectionsRoutes.post('/:id/notes', zValidator('json', createNoteSchema), async (c
   const user = c.get('user');
   const sectionId = c.req.param('id');
   const payload = c.req.valid('json');
-  const note = await createNote(c.env.DB, user.id, sectionId, payload);
+  const note = await createNote(c.get('db'), user.id, sectionId, payload);
   if (!note) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Section not found' } }, 404);
   }

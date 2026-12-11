@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { createDb, media as mediaTable, user as userTable } from '@jour/database';
+import { media as mediaTable, user as userTable } from '@jour/database/pg';
 import type { AppEnv } from '../types.js';
 import { requireAuth } from '../middleware/auth.js';
 import { deleteR2KeysSafely } from '../services/media.js';
@@ -26,7 +26,7 @@ accountRoutes.use('*', requireAuth);
 
 accountRoutes.get('/', async (c) => {
   const currentUser = c.get('user');
-  const db = createDb(c.env.DB);
+  const db = c.get('db');
   const [record] = await db
     .select({
       id: userTable.id,
@@ -54,7 +54,7 @@ accountRoutes.get('/', async (c) => {
 accountRoutes.patch('/', zValidator('json', updateAccountSchema), async (c) => {
   const currentUser = c.get('user');
   const payload = c.req.valid('json');
-  const db = createDb(c.env.DB);
+  const db = c.get('db');
 
   const updates: Partial<typeof userTable.$inferInsert> = {
     updatedAt: new Date(),
@@ -85,8 +85,11 @@ accountRoutes.patch('/', zValidator('json', updateAccountSchema), async (c) => {
 
     return c.json({ data: updated });
   } catch (err) {
+    const pgCode =
+      (err as { code?: string; cause?: { code?: string } })?.code ??
+      (err as { cause?: { code?: string } })?.cause?.code;
     const message = err instanceof Error ? err.message : 'Failed to update account';
-    if (message.includes('UNIQUE')) {
+    if (pgCode === '23505' || message.toUpperCase().includes('UNIQUE')) {
       return c.json(
         { error: { code: 'CONFLICT', message: 'That username is already taken' } },
         409
@@ -98,7 +101,7 @@ accountRoutes.patch('/', zValidator('json', updateAccountSchema), async (c) => {
 
 accountRoutes.delete('/', async (c) => {
   const currentUser = c.get('user');
-  const db = createDb(c.env.DB);
+  const db = c.get('db');
 
   // 1. Delete all R2 media objects owned by this user
   const userMedia = await db

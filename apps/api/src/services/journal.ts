@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { createDb, days, dayTags, media, notes, sections, tags } from '@jour/database';
+import { days, dayTags, media, notes, sections, tags, type PgDatabase } from '@jour/database/pg';
 import {
   DEFAULT_JOURNAL_SECTIONS,
   type ContentFormat,
@@ -16,12 +16,10 @@ function toIso(d: Date): string {
 }
 
 export async function getDayDetail(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string
 ): Promise<DayDetailDto | null> {
-  const db = createDb(d1);
-
   const [dayRow] = await db
     .select()
     .from(days)
@@ -113,61 +111,60 @@ export async function getDayDetail(
 }
 
 export async function ensureDay(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   options: { title?: string; summary?: string; initializeDefaults?: boolean } = {}
 ): Promise<DayDetailDto> {
-  const existing = await getDayDetail(d1, userId, date);
+  const existing = await getDayDetail(db, userId, date);
   if (existing) {
     return existing;
   }
 
-  const db = createDb(d1);
   const now = new Date();
   const dayId = crypto.randomUUID();
 
-  const insertResult = await db
-    .insert(days)
-    .values({
-      id: dayId,
-      userId,
-      date,
-      title: options.title ?? '',
-      summary: options.summary ?? '',
-      createdAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoNothing();
-
-  const createdByThisCall = (insertResult.meta?.changes ?? 0) > 0;
-
-  if (createdByThisCall && options.initializeDefaults !== false) {
-    await db.insert(sections).values(
-      DEFAULT_JOURNAL_SECTIONS.map((sec, idx) => ({
-        id: crypto.randomUUID(),
-        dayId,
-        sectionType: sec.sectionType,
-        title: sec.title,
-        sortOrder: idx,
-        isPublic: false,
+  await db.transaction(async (tx) => {
+    const inserted = await tx
+      .insert(days)
+      .values({
+        id: dayId,
+        userId,
+        date,
+        title: options.title ?? '',
+        summary: options.summary ?? '',
         createdAt: now,
         updatedAt: now,
-      }))
-    );
-  }
+      })
+      .onConflictDoNothing({ target: [days.userId, days.date] })
+      .returning({ id: days.id });
 
-  return (await getDayDetail(d1, userId, date))!;
+    if (inserted.length > 0 && options.initializeDefaults !== false) {
+      await tx.insert(sections).values(
+        DEFAULT_JOURNAL_SECTIONS.map((sec, idx) => ({
+          id: crypto.randomUUID(),
+          dayId,
+          sectionType: sec.sectionType,
+          title: sec.title,
+          sortOrder: idx,
+          isPublic: false,
+          createdAt: now,
+          updatedAt: now,
+        }))
+      );
+    }
+  });
+
+  return (await getDayDetail(db, userId, date))!;
 }
 
 export async function updateDay(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   updates: { title?: string; summary?: string }
 ): Promise<DayDetailDto> {
-  const current = await ensureDay(d1, userId, date);
-  const db = createDb(d1);
+  const current = await ensureDay(db, userId, date);
   const now = new Date();
 
   await db
@@ -179,16 +176,15 @@ export async function updateDay(
     })
     .where(and(eq(days.id, current.id), eq(days.userId, userId)));
 
-  return (await getDayDetail(d1, userId, date))!;
+  return (await getDayDetail(db, userId, date))!;
 }
 
 export async function deleteDay(
-  d1: D1Database,
+  db: PgDatabase,
   bucket: R2Bucket,
   userId: string,
   date: string
 ): Promise<boolean> {
-  const db = createDb(d1);
   const [existing] = await db
     .select({ id: days.id })
     .from(days)
@@ -197,7 +193,6 @@ export async function deleteDay(
 
   if (!existing) return false;
 
-  // Delete R2 objects before deleting D1 row so partial R2 failures remain retryable
   const dayMedia = await db
     .select({ objectKey: media.objectKey })
     .from(media)
@@ -213,13 +208,12 @@ export async function deleteDay(
 }
 
 export async function createSection(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   input: { sectionType: SectionType; title: string; sortOrder?: number }
 ): Promise<DaySectionDto> {
-  const day = await ensureDay(d1, userId, date);
-  const db = createDb(d1);
+  const day = await ensureDay(db, userId, date);
   const now = new Date();
   const id = crypto.randomUUID();
   const sortOrder = input.sortOrder ?? day.sections.length;
@@ -250,8 +244,7 @@ export async function createSection(
   };
 }
 
-async function findOwnedSection(d1: D1Database, userId: string, sectionId: string) {
-  const db = createDb(d1);
+async function findOwnedSection(db: PgDatabase, userId: string, sectionId: string) {
   const [row] = await db
     .select({
       section: sections,
@@ -265,15 +258,14 @@ async function findOwnedSection(d1: D1Database, userId: string, sectionId: strin
 }
 
 export async function updateSection(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   sectionId: string,
   updates: { title?: string; sortOrder?: number; isPublic?: boolean }
 ): Promise<DaySectionDto | null> {
-  const existing = await findOwnedSection(d1, userId, sectionId);
+  const existing = await findOwnedSection(db, userId, sectionId);
   if (!existing) return null;
 
-  const db = createDb(d1);
   const now = new Date();
 
   const [updated] = await db
@@ -317,29 +309,27 @@ export async function updateSection(
 }
 
 export async function deleteSection(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   sectionId: string
 ): Promise<boolean> {
-  const existing = await findOwnedSection(d1, userId, sectionId);
+  const existing = await findOwnedSection(db, userId, sectionId);
   if (!existing) return false;
 
-  const db = createDb(d1);
   await db.delete(sections).where(eq(sections.id, sectionId));
   await db.update(days).set({ updatedAt: new Date() }).where(eq(days.id, existing.dayId));
   return true;
 }
 
 export async function createNote(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   sectionId: string,
   input: { content: string; contentFormat?: ContentFormat }
 ): Promise<DayNoteDto | null> {
-  const section = await findOwnedSection(d1, userId, sectionId);
+  const section = await findOwnedSection(db, userId, sectionId);
   if (!section) return null;
 
-  const db = createDb(d1);
   const existingNotes = await db
     .select({ id: notes.id })
     .from(notes)
@@ -373,8 +363,7 @@ export async function createNote(
   };
 }
 
-async function findOwnedNote(d1: D1Database, userId: string, noteId: string) {
-  const db = createDb(d1);
+async function findOwnedNote(db: PgDatabase, userId: string, noteId: string) {
   const [row] = await db
     .select({
       note: notes,
@@ -389,15 +378,14 @@ async function findOwnedNote(d1: D1Database, userId: string, noteId: string) {
 }
 
 export async function updateNote(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   noteId: string,
   updates: { content?: string; contentFormat?: ContentFormat; sortOrder?: number }
 ): Promise<DayNoteDto | null> {
-  const owned = await findOwnedNote(d1, userId, noteId);
+  const owned = await findOwnedNote(db, userId, noteId);
   if (!owned) return null;
 
-  const db = createDb(d1);
   const now = new Date();
 
   const [updated] = await db
@@ -425,14 +413,13 @@ export async function updateNote(
 }
 
 export async function deleteNote(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   noteId: string
 ): Promise<boolean> {
-  const owned = await findOwnedNote(d1, userId, noteId);
+  const owned = await findOwnedNote(db, userId, noteId);
   if (!owned) return false;
 
-  const db = createDb(d1);
   await db.delete(notes).where(eq(notes.id, noteId));
   await db.update(days).set({ updatedAt: new Date() }).where(eq(days.id, owned.dayId));
   return true;

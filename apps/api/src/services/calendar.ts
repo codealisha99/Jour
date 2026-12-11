@@ -1,15 +1,13 @@
 import { and, eq, gte, inArray, lte } from 'drizzle-orm';
-import { createDb, days, media, notes, sections } from '@jour/database';
+import { days, media, notes, sections, type PgDatabase } from '@jour/database/pg';
 import type { CalendarDaySummary, SectionType } from '@jour/shared';
 
 export async function getCalendarSummariesInRange(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   startDate: string,
   endDate: string
 ): Promise<CalendarDaySummary[]> {
-  const db = createDb(d1);
-
   const dayRows = await db
     .select({
       id: days.id,
