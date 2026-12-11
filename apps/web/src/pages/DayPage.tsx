@@ -20,6 +20,7 @@ import {
 } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
 import { SectionCard } from '../components/journal/SectionCard.js';
+import { MediaGallery } from '../components/media/MediaGallery.js';
 
 export function DayPage() {
   const { date = '' } = useParams<{ date: string }>();
@@ -420,6 +421,36 @@ export function DayPage() {
           ))}
         </div>
       )}
+
+      {/* Media Gallery */}
+      <MediaGallery
+        date={date}
+        items={day?.media ?? []}
+        onUploaded={(item) =>
+          setDay((prev) =>
+            prev
+              ? { ...prev, media: [...prev.media, item] }
+              : {
+                  id: item.dayId,
+                  date,
+                  title,
+                  summary,
+                  sections: [],
+                  media: [item],
+                  tags: [],
+                  createdAt: item.createdAt,
+                  updatedAt: item.createdAt,
+                }
+          )
+        }
+        onDeleted={(mediaId) =>
+          setDay((prev) =>
+            prev
+              ? { ...prev, media: prev.media.filter((m) => m.id !== mediaId) }
+              : prev
+          )
+        }
+      />
 
       {/* Add Custom Section */}
       <form
