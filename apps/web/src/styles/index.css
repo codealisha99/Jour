@@ -5,13 +5,28 @@
   --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
   --font-display: "Space Grotesk", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-jour-canvas: #080808;
+  --color-jour-surface-dark: #141414;
+  --color-jour-border-dark: #242424;
+  --color-jour-cream: #FFF3D9;
+  --color-jour-cream-hover: #FFE9BE;
+  --color-jour-ink: #080808;
+  --color-jour-muted: #A39E93;
+  --color-jour-subtle: #6E6A61;
+  --color-jour-blue: #477FEA;
+  --color-jour-red: #F52D45;
+  --color-jour-gold: #FFC928;
+  --color-jour-butter: #FFE58F;
+  --color-jour-mint: #2DD4BF;
+  --color-jour-coral: #FB923C;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #080808;
-    color: #FFF3D9;
+    background-color: var(--color-jour-canvas);
+    color: var(--color-jour-cream);
   }
 }
 
