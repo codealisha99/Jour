@@ -1,10 +1,9 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import { createDb, days, dayTags, notes, sections, tags } from '@jour/database';
+import { days, dayTags, notes, sections, tags, type PgDatabase } from '@jour/database/pg';
 import type { DayTagDto, SearchResponse, SearchResultItem, SectionType } from '@jour/shared';
 import { ensureDay } from './journal.js';
 
-export async function listUserTags(d1: D1Database, userId: string): Promise<DayTagDto[]> {
-  const db = createDb(d1);
+export async function listUserTags(db: PgDatabase, userId: string): Promise<DayTagDto[]> {
   return db
     .select({ id: tags.id, name: tags.name, color: tags.color })
     .from(tags)
@@ -12,12 +11,11 @@ export async function listUserTags(d1: D1Database, userId: string): Promise<DayT
 }
 
 export async function createOrGetTag(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   name: string,
   color = '#5B7C99'
 ): Promise<DayTagDto> {
-  const db = createDb(d1);
   const normalized = name.trim().toLowerCase();
   const [existing] = await db
     .select({ id: tags.id, name: tags.name, color: tags.color })
@@ -32,8 +30,7 @@ export async function createOrGetTag(
   return { id, name: normalized, color };
 }
 
-export async function deleteUserTag(d1: D1Database, userId: string, tagId: string): Promise<boolean> {
-  const db = createDb(d1);
+export async function deleteUserTag(db: PgDatabase, userId: string, tagId: string): Promise<boolean> {
   const [existing] = await db
     .select({ id: tags.id })
     .from(tags)
@@ -45,13 +42,12 @@ export async function deleteUserTag(d1: D1Database, userId: string, tagId: strin
 }
 
 export async function attachTagToDay(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   input: { tagId?: string; name?: string; color?: string }
 ): Promise<DayTagDto | null> {
-  const day = await ensureDay(d1, userId, date);
-  const db = createDb(d1);
+  const day = await ensureDay(db, userId, date);
 
   let tag: DayTagDto | null = null;
   if (input.tagId) {
@@ -62,7 +58,7 @@ export async function attachTagToDay(
       .limit(1);
     tag = found ?? null;
   } else if (input.name) {
-    tag = await createOrGetTag(d1, userId, input.name, input.color);
+    tag = await createOrGetTag(db, userId, input.name, input.color);
   }
 
   if (!tag) return null;
@@ -76,12 +72,11 @@ export async function attachTagToDay(
 }
 
 export async function detachTagFromDay(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   tagId: string
 ): Promise<boolean> {
-  const db = createDb(d1);
   const [day] = await db
     .select({ id: days.id })
     .from(days)
@@ -108,11 +103,10 @@ export interface SearchParams {
 }
 
 export async function searchJournal(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   params: SearchParams
 ): Promise<SearchResponse> {
-  const db = createDb(d1);
 
   const dayRows = await db
     .select()

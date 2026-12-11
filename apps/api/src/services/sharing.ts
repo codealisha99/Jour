@@ -1,13 +1,14 @@
-import { and, desc, eq, inArray, like } from 'drizzle-orm';
-import { createDb, days, media, notes, sections, shares, user as userTable } from '@jour/database';
-import type {
-  ContentFormat,
-  MediaType,
-  PublicDayDto,
-  PublicShareViewDto,
-  SectionType,
-  ShareDto,
-  ShareType,
+import { and, desc, eq, gte, inArray, lte } from 'drizzle-orm';
+import { days, media, notes, sections, shares, user as userTable, type PgDatabase } from '@jour/database/pg';
+import {
+  getDaysInMonth,
+  type ContentFormat,
+  type MediaType,
+  type PublicDayDto,
+  type PublicShareViewDto,
+  type SectionType,
+  type ShareDto,
+  type ShareType,
 } from '@jour/shared';
 import { ensureDay } from './journal.js';
 
@@ -21,8 +22,7 @@ function generatePublicToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function listUserShares(d1: D1Database, userId: string): Promise<ShareDto[]> {
-  const db = createDb(d1);
+export async function listUserShares(db: PgDatabase, userId: string): Promise<ShareDto[]> {
   const rows = await db
     .select({
       share: shares,
@@ -47,11 +47,10 @@ export async function listUserShares(d1: D1Database, userId: string): Promise<Sh
 }
 
 export async function createShare(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   input: { shareType: ShareType; date?: string; yearMonth?: string; expiresAt?: string | null }
 ): Promise<ShareDto> {
-  const db = createDb(d1);
   let dayId: string | null = null;
   let dateValue: string | null = null;
 
@@ -59,7 +58,7 @@ export async function createShare(
     if (!input.date) {
       throw new Error('Date is required for day share');
     }
-    const day = await ensureDay(d1, userId, input.date);
+    const day = await ensureDay(db, userId, input.date);
     dayId = day.id;
     dateValue = day.date;
   }
@@ -95,12 +94,11 @@ export async function createShare(
 }
 
 export async function updateShare(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   shareId: string,
   isActive: boolean
 ): Promise<ShareDto | null> {
-  const db = createDb(d1);
   const [existing] = await db
     .select()
     .from(shares)
@@ -127,8 +125,7 @@ export async function updateShare(
   };
 }
 
-export async function deleteShare(d1: D1Database, userId: string, shareId: string): Promise<boolean> {
-  const db = createDb(d1);
+export async function deleteShare(db: PgDatabase, userId: string, shareId: string): Promise<boolean> {
   const [existing] = await db
     .select({ id: shares.id })
     .from(shares)
@@ -141,13 +138,12 @@ export async function deleteShare(d1: D1Database, userId: string, shareId: strin
 }
 
 async function buildPublicDays(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   dayRows: Array<typeof days.$inferSelect>,
   requirePublicContent: boolean
 ): Promise<PublicDayDto[]> {
   if (dayRows.length === 0) return [];
-  const db = createDb(d1);
   const dayIds = dayRows.map((d) => d.id);
 
   const publicSections = await db
@@ -226,10 +222,9 @@ async function buildPublicDays(
 }
 
 export async function resolvePublicShareByToken(
-  d1: D1Database,
+  db: PgDatabase,
   token: string
 ): Promise<PublicShareViewDto | null> {
-  const db = createDb(d1);
   const [row] = await db
     .select({
       share: shares,
@@ -257,10 +252,14 @@ export async function resolvePublicShareByToken(
       .where(and(eq(days.id, share.dayId), eq(days.userId, share.userId)));
     requirePublicContent = false; // Day itself is explicitly shared; still only public sections/media are included
   } else if (share.shareType === 'month' && share.yearMonth) {
+    const [y, m] = share.yearMonth.split('-').map(Number);
+    const endDay = String(getDaysInMonth(y, m)).padStart(2, '0');
+    const startDate = `${share.yearMonth}-01`;
+    const endDate = `${share.yearMonth}-${endDay}`;
     dayRows = await db
       .select()
       .from(days)
-      .where(and(eq(days.userId, share.userId), like(days.date, `${share.yearMonth}-%`)))
+      .where(and(eq(days.userId, share.userId), gte(days.date, startDate), lte(days.date, endDate)))
       .orderBy(desc(days.date));
   } else if (share.shareType === 'profile') {
     dayRows = await db
@@ -270,7 +269,7 @@ export async function resolvePublicShareByToken(
       .orderBy(desc(days.date));
   }
 
-  const publicDays = await buildPublicDays(d1, share.userId, dayRows, requirePublicContent);
+  const publicDays = await buildPublicDays(db, share.userId, dayRows, requirePublicContent);
 
   return {
     shareType: share.shareType as ShareType,
@@ -282,10 +281,9 @@ export async function resolvePublicShareByToken(
 }
 
 export async function resolvePublicProfileByUsername(
-  d1: D1Database,
+  db: PgDatabase,
   username: string
 ): Promise<PublicShareViewDto | null> {
-  const db = createDb(d1);
   const [owner] = await db
     .select()
     .from(userTable)
@@ -300,7 +298,7 @@ export async function resolvePublicProfileByUsername(
     .where(eq(days.userId, owner.id))
     .orderBy(desc(days.date));
 
-  const publicDays = await buildPublicDays(d1, owner.id, dayRows, true);
+  const publicDays = await buildPublicDays(db, owner.id, dayRows, true);
 
   return {
     shareType: 'profile',
@@ -312,11 +310,10 @@ export async function resolvePublicProfileByUsername(
 }
 
 export async function resolvePublicMediaByToken(
-  d1: D1Database,
+  db: PgDatabase,
   token: string,
   mediaId: string
 ) {
-  const db = createDb(d1);
   const [shareRow] = await db
     .select()
     .from(shares)
@@ -355,11 +352,10 @@ export async function resolvePublicMediaByToken(
 }
 
 export async function resolvePublicMediaByUsername(
-  d1: D1Database,
+  db: PgDatabase,
   username: string,
   mediaId: string
 ) {
-  const db = createDb(d1);
   const [owner] = await db
     .select({ id: userTable.id })
     .from(userTable)

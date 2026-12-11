@@ -32,7 +32,7 @@ sharesRoutes.use('*', requireAuth);
 
 sharesRoutes.get('/', async (c) => {
   const user = c.get('user');
-  const list = await listUserShares(c.env.DB, user.id);
+  const list = await listUserShares(c.get('db'), user.id);
   return c.json({ data: list });
 });
 
@@ -45,14 +45,14 @@ sharesRoutes.post('/', zValidator('json', createShareSchema), async (c) => {
   if (payload.shareType === 'month' && !payload.yearMonth) {
     return c.json({ error: { code: 'VALIDATION_ERROR', message: 'yearMonth is required for month share' } }, 400);
   }
-  const created = await createShare(c.env.DB, user.id, payload);
+  const created = await createShare(c.get('db'), user.id, payload);
   return c.json({ data: created }, 201);
 });
 
 sharesRoutes.patch('/:id', zValidator('json', updateShareSchema), async (c) => {
   const user = c.get('user');
   const { isActive } = c.req.valid('json');
-  const updated = await updateShare(c.env.DB, user.id, c.req.param('id'), isActive);
+  const updated = await updateShare(c.get('db'), user.id, c.req.param('id'), isActive);
   if (!updated) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Share not found' } }, 404);
   }
@@ -61,7 +61,7 @@ sharesRoutes.patch('/:id', zValidator('json', updateShareSchema), async (c) => {
 
 sharesRoutes.delete('/:id', async (c) => {
   const user = c.get('user');
-  const deleted = await deleteShare(c.env.DB, user.id, c.req.param('id'));
+  const deleted = await deleteShare(c.get('db'), user.id, c.req.param('id'));
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Share not found' } }, 404);
   }
@@ -71,7 +71,7 @@ sharesRoutes.delete('/:id', async (c) => {
 export const publicRoutes = new Hono<AppEnv>();
 
 publicRoutes.get('/u/:username', async (c) => {
-  const data = await resolvePublicProfileByUsername(c.env.DB, c.req.param('username'));
+  const data = await resolvePublicProfileByUsername(c.get('db'), c.req.param('username'));
   if (!data) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Public profile not found' } }, 404);
   }
@@ -80,7 +80,7 @@ publicRoutes.get('/u/:username', async (c) => {
 
 publicRoutes.get('/u/:username/media/:mediaId', async (c) => {
   const record = await resolvePublicMediaByUsername(
-    c.env.DB,
+    c.get('db'),
     c.req.param('username'),
     c.req.param('mediaId')
   );
@@ -105,7 +105,7 @@ publicRoutes.get('/u/:username/media/:mediaId', async (c) => {
 });
 
 publicRoutes.get('/:token', async (c) => {
-  const data = await resolvePublicShareByToken(c.env.DB, c.req.param('token'));
+  const data = await resolvePublicShareByToken(c.get('db'), c.req.param('token'));
   if (!data) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Shared archive not found or revoked' } }, 404);
   }
@@ -114,7 +114,7 @@ publicRoutes.get('/:token', async (c) => {
 
 publicRoutes.get('/:token/media/:mediaId', async (c) => {
   const record = await resolvePublicMediaByToken(
-    c.env.DB,
+    c.get('db'),
     c.req.param('token'),
     c.req.param('mediaId')
   );

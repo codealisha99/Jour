@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { createDb, days, media, sections } from '@jour/database';
+import { days, media, sections, type PgDatabase } from '@jour/database/pg';
 import type { DayMediaDto, MediaType } from '@jour/shared';
 import { ensureDay } from './journal.js';
 
@@ -102,12 +102,11 @@ export async function verifyUploadToken(
 }
 
 export async function verifySectionOwnership(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   date: string,
   sectionId: string
 ): Promise<boolean> {
-  const db = createDb(d1);
   const [row] = await db
     .select({ id: sections.id })
     .from(sections)
@@ -118,10 +117,9 @@ export async function verifySectionOwnership(
 }
 
 export async function recordCompletedMedia(
-  d1: D1Database,
+  db: PgDatabase,
   payload: UploadTokenPayload
 ): Promise<DayMediaDto> {
-  const db = createDb(d1);
   const [existing] = await db
     .select()
     .from(media)
@@ -145,7 +143,7 @@ export async function recordCompletedMedia(
     };
   }
 
-  const day = await ensureDay(d1, payload.userId, payload.date);
+  const day = await ensureDay(db, payload.userId, payload.date);
   const now = new Date();
 
   await db
@@ -178,8 +176,7 @@ export async function recordCompletedMedia(
   };
 }
 
-export async function getOwnedMedia(d1: D1Database, userId: string, mediaId: string) {
-  const db = createDb(d1);
+export async function getOwnedMedia(db: PgDatabase, userId: string, mediaId: string) {
   const [row] = await db
     .select()
     .from(media)
@@ -189,15 +186,14 @@ export async function getOwnedMedia(d1: D1Database, userId: string, mediaId: str
 }
 
 export async function updateMediaVisibility(
-  d1: D1Database,
+  db: PgDatabase,
   userId: string,
   mediaId: string,
   isPublic: boolean
 ) {
-  const existing = await getOwnedMedia(d1, userId, mediaId);
+  const existing = await getOwnedMedia(db, userId, mediaId);
   if (!existing) return null;
 
-  const db = createDb(d1);
   const [updated] = await db
     .update(media)
     .set({ isPublic })
@@ -217,16 +213,15 @@ export async function deleteR2KeysSafely(bucket: R2Bucket, keys: string[]): Prom
 }
 
 export async function deleteOwnedMedia(
-  d1: D1Database,
+  db: PgDatabase,
   bucket: R2Bucket,
   userId: string,
   mediaId: string
 ): Promise<boolean> {
-  const existing = await getOwnedMedia(d1, userId, mediaId);
+  const existing = await getOwnedMedia(db, userId, mediaId);
   if (!existing) return false;
 
   await deleteR2KeysSafely(bucket, [existing.objectKey]);
-  const db = createDb(d1);
   await db.delete(media).where(and(eq(media.id, mediaId), eq(media.userId, userId)));
   return true;
 }

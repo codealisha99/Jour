@@ -29,20 +29,20 @@ tagsRoutes.use('*', requireAuth);
 
 tagsRoutes.get('/', async (c) => {
   const user = c.get('user');
-  const list = await listUserTags(c.env.DB, user.id);
+  const list = await listUserTags(c.get('db'), user.id);
   return c.json({ data: list });
 });
 
 tagsRoutes.post('/', zValidator('json', createTagSchema), async (c) => {
   const user = c.get('user');
   const { name, color } = c.req.valid('json');
-  const tag = await createOrGetTag(c.env.DB, user.id, name, color);
+  const tag = await createOrGetTag(c.get('db'), user.id, name, color);
   return c.json({ data: tag }, 201);
 });
 
 tagsRoutes.delete('/:id', async (c) => {
   const user = c.get('user');
-  const deleted = await deleteUserTag(c.env.DB, user.id, c.req.param('id'));
+  const deleted = await deleteUserTag(c.get('db'), user.id, c.req.param('id'));
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Tag not found' } }, 404);
   }
@@ -59,7 +59,7 @@ dayTagsRoutes.post('/:date/tags', zValidator('json', attachDayTagSchema), async 
   }
   const user = c.get('user');
   const payload = c.req.valid('json');
-  const tag = await attachTagToDay(c.env.DB, user.id, date, payload);
+  const tag = await attachTagToDay(c.get('db'), user.id, date, payload);
   if (!tag) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Tag not found' } }, 404);
   }
@@ -72,7 +72,7 @@ dayTagsRoutes.delete('/:date/tags/:tagId', async (c) => {
     return c.json({ error: { code: 'INVALID_DATE', message: 'Invalid YYYY-MM-DD date' } }, 400);
   }
   const user = c.get('user');
-  await detachTagFromDay(c.env.DB, user.id, date, c.req.param('tagId'));
+  await detachTagFromDay(c.get('db'), user.id, date, c.req.param('tagId'));
   return c.json({ data: { deleted: true } });
 });
 
@@ -93,7 +93,7 @@ searchRoutes.get('/', zValidator('query', searchQuerySchema), async (c) => {
   const user = c.get('user');
   const query = c.req.valid('query');
 
-  const result = await searchJournal(c.env.DB, user.id, {
+  const result = await searchJournal(c.get('db'), user.id, {
     q: query.q,
     year: query.year,
     month: query.month,

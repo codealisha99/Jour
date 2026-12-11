@@ -56,7 +56,7 @@ mediaRoutes.post('/upload-url', zValidator('json', uploadUrlSchema), async (c) =
 
   if (payload.sectionId) {
     const ownsSection = await verifySectionOwnership(
-      c.env.DB,
+      c.get('db'),
       user.id,
       payload.date,
       payload.sectionId
@@ -196,7 +196,7 @@ mediaRoutes.post('/complete', zValidator('json', completeSchema), async (c) => {
     );
   }
 
-  const record = await recordCompletedMedia(c.env.DB, {
+  const record = await recordCompletedMedia(c.get('db'), {
     ...verified,
     fileSize: head.size,
   });
@@ -207,7 +207,7 @@ mediaRoutes.post('/complete', zValidator('json', completeSchema), async (c) => {
 mediaRoutes.get('/:id', async (c) => {
   const user = c.get('user');
   const mediaId = c.req.param('id');
-  const record = await getOwnedMedia(c.env.DB, user.id, mediaId);
+  const record = await getOwnedMedia(c.get('db'), user.id, mediaId);
 
   if (!record) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Media not found' } }, 404);
@@ -233,7 +233,7 @@ mediaRoutes.patch('/:id', zValidator('json', patchMediaSchema), async (c) => {
   const user = c.get('user');
   const mediaId = c.req.param('id');
   const { isPublic } = c.req.valid('json');
-  const updated = await updateMediaVisibility(c.env.DB, user.id, mediaId, isPublic);
+  const updated = await updateMediaVisibility(c.get('db'), user.id, mediaId, isPublic);
   if (!updated) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Media not found' } }, 404);
   }
@@ -243,7 +243,7 @@ mediaRoutes.patch('/:id', zValidator('json', patchMediaSchema), async (c) => {
 mediaRoutes.delete('/:id', async (c) => {
   const user = c.get('user');
   const mediaId = c.req.param('id');
-  const deleted = await deleteOwnedMedia(c.env.DB, c.env.MEDIA_BUCKET, user.id, mediaId);
+  const deleted = await deleteOwnedMedia(c.get('db'), c.env.MEDIA_BUCKET, user.id, mediaId);
   if (!deleted) {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Media not found' } }, 404);
   }
