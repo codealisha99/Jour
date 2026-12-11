@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
 import { CalendarPage } from './pages/CalendarPage.js';
 import { DayPage } from './pages/DayPage.js';
+import { SearchPage } from './pages/SearchPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 
 export function App() {
@@ -20,7 +21,7 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/day/:date" element={<DayPage />} />
-            <Route path="/search" element={<CalendarPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
