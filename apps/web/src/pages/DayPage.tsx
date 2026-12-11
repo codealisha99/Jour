@@ -33,6 +33,7 @@ export function DayPage() {
   const [loading, setLoading] = useState(true);
   const [savingMeta, setSavingMeta] = useState(false);
   const [newSectionTitle, setNewSectionTitle] = useState('');
+  const [newTagName, setNewTagName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const lastSavedMetaRef = useRef({ title: '', summary: '' });
@@ -108,6 +109,32 @@ export function DayPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to initialize day');
     }
+  }
+
+  async function handleAddTag(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = newTagName.trim().toLowerCase();
+    if (!trimmed) return;
+    const tag = await apiRequest<{ id: string; name: string; color: string }>(
+      `/api/days/${date}/tags`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ name: trimmed }),
+      }
+    );
+    setNewTagName('');
+    setDay((prev) => {
+      if (!prev) return prev;
+      if (prev.tags.some((t) => t.id === tag.id)) return prev;
+      return { ...prev, tags: [...prev.tags, tag] };
+    });
+  }
+
+  async function handleRemoveTag(tagId: string) {
+    await apiRequest(`/api/days/${date}/tags/${tagId}`, { method: 'DELETE' });
+    setDay((prev) =>
+      prev ? { ...prev, tags: prev.tags.filter((t) => t.id !== tagId) } : prev
+    );
   }
 
   async function handleDeleteDay() {
@@ -378,6 +405,35 @@ export function DayPage() {
             Last updated {new Date(day.updatedAt).toLocaleString()}
           </p>
         )}
+
+        {/* Tags */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#EFE9DF] pt-4">
+          {day?.tags.map((tag) => (
+            <span
+              key={tag.id}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-medium text-[#44403C] ring-1 ring-[#E7E0D6]"
+            >
+              <span>#{tag.name}</span>
+              <button
+                type="button"
+                aria-label={`Remove tag ${tag.name}`}
+                onClick={() => void handleRemoveTag(tag.id)}
+                className="text-[#78716C] hover:text-red-700 cursor-pointer"
+              >
+                &times;
+              </button>
+            </span>
+          ))}
+          <form onSubmit={handleAddTag} className="inline-flex items-center gap-1.5">
+            <input
+              type="text"
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              placeholder="+ Add tag"
+              className="w-28 rounded-full border border-dashed border-[#D6CFC4] bg-transparent px-3 py-1 text-xs outline-none focus:border-[#1C1917]"
+            />
+          </form>
+        </div>
       </div>
 
       {loading ? (
