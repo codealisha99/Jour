@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { days, dayTags, media, notes, sections, tags, type PgDatabase } from '@jour/database/pg';
 import {
   DEFAULT_JOURNAL_SECTIONS,
@@ -122,10 +122,11 @@ export async function ensureDay(
   }
 
   const now = new Date();
+  const nowIso = now.toISOString();
   const dayId = crypto.randomUUID();
 
-  await db.transaction(async (tx) => {
-    const inserted = await tx
+  if (options.initializeDefaults === false) {
+    await db
       .insert(days)
       .values({
         id: dayId,
@@ -136,24 +137,28 @@ export async function ensureDay(
         createdAt: now,
         updatedAt: now,
       })
-      .onConflictDoNothing({ target: [days.userId, days.date] })
-      .returning({ id: days.id });
+      .onConflictDoNothing({ target: [days.userId, days.date] });
+  } else {
+    const sectionValues = sql.join(
+      DEFAULT_JOURNAL_SECTIONS.map((sec, idx) =>
+        sql`(${crypto.randomUUID()}, ${sec.sectionType}, ${sec.title}, ${idx})`
+      ),
+      sql`, `
+    );
 
-    if (inserted.length > 0 && options.initializeDefaults !== false) {
-      await tx.insert(sections).values(
-        DEFAULT_JOURNAL_SECTIONS.map((sec, idx) => ({
-          id: crypto.randomUUID(),
-          dayId,
-          sectionType: sec.sectionType,
-          title: sec.title,
-          sortOrder: idx,
-          isPublic: false,
-          createdAt: now,
-          updatedAt: now,
-        }))
-      );
-    }
-  });
+    await db.execute(sql`
+      WITH inserted_day AS (
+        INSERT INTO ${days} (id, user_id, date, title, summary, created_at, updated_at)
+        VALUES (${dayId}, ${userId}, ${date}::date, ${options.title ?? ''}, ${options.summary ?? ''}, ${nowIso}::timestamptz, ${nowIso}::timestamptz)
+        ON CONFLICT (user_id, date) DO NOTHING
+        RETURNING id
+      )
+      INSERT INTO ${sections} (id, day_id, section_type, title, sort_order, is_public, created_at, updated_at)
+      SELECT v.id, inserted_day.id, v.section_type, v.title, v.sort_order::integer, false, ${nowIso}::timestamptz, ${nowIso}::timestamptz
+      FROM inserted_day
+      CROSS JOIN (VALUES ${sectionValues}) AS v(id, section_type, title, sort_order)
+    `);
+  }
 
   return (await getDayDetail(db, userId, date))!;
 }
