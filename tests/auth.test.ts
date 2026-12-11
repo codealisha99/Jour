@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../apps/api/src/index.js';
 import type { AppBindings } from '../apps/api/src/types.js';
-import { createTestD1 } from './helpers/d1-shim.js';
+import type { PgDatabase } from '../packages/database/src/pg.js';
+import { createTestPg } from './helpers/pg-shim.js';
 
 function extractCookieHeader(res: Response): string {
   const raw = res.headers.getSetCookie?.() ?? [];
@@ -9,17 +10,18 @@ function extractCookieHeader(res: Response): string {
 }
 
 describe('Milestone 1: Authentication & Protected Account API', () => {
-  let d1: D1Database;
-  let closeDb: () => void;
+  let pgDb: PgDatabase;
+  let closeDb: () => Promise<void>;
   let env: AppBindings;
   const app = createApp();
 
-  beforeEach(() => {
-    const testDb = createTestD1();
-    d1 = testDb.d1;
+  beforeEach(async () => {
+    const testDb = await createTestPg();
+    pgDb = testDb.db;
     closeDb = testDb.close;
     env = {
-      DB: d1,
+      DB: {} as D1Database,
+      __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: {} as R2Bucket,
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',
       BETTER_AUTH_URL: 'http://localhost:8787',
@@ -27,8 +29,8 @@ describe('Milestone 1: Authentication & Protected Account API', () => {
     };
   });
 
-  afterEach(() => {
-    closeDb();
+  afterEach(async () => {
+    await closeDb();
   });
 
   it('returns health status on GET /api/health', async () => {

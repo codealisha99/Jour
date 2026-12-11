@@ -7,7 +7,8 @@ import type {
   PublicShareViewDto,
   ShareDto,
 } from '../packages/shared/src/index.js';
-import { createTestD1 } from './helpers/d1-shim.js';
+import type { PgDatabase } from '../packages/database/src/pg.js';
+import { createTestPg } from './helpers/pg-shim.js';
 import { createTestR2 } from './helpers/r2-shim.js';
 
 function extractCookieHeader(res: Response): string {
@@ -34,17 +35,18 @@ async function registerUser(
 }
 
 describe('Milestone 6: Public Sharing, Granular Permissions & Revocation', () => {
-  let d1: D1Database;
-  let closeDb: () => void;
+  let pgDb: PgDatabase;
+  let closeDb: () => Promise<void>;
   let env: AppBindings;
   const app = createApp();
 
-  beforeEach(() => {
-    const testDb = createTestD1();
-    d1 = testDb.d1;
+  beforeEach(async () => {
+    const testDb = await createTestPg();
+    pgDb = testDb.db;
     closeDb = testDb.close;
     env = {
-      DB: d1,
+      DB: {} as D1Database,
+      __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: createTestR2(),
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',
       BETTER_AUTH_URL: 'http://localhost:8787',
@@ -52,8 +54,8 @@ describe('Milestone 6: Public Sharing, Granular Permissions & Revocation', () =>
     };
   });
 
-  afterEach(() => {
-    closeDb();
+  afterEach(async () => {
+    await closeDb();
   });
 
   it('exposes only public sections and public media on a shared day, and blocks access when revoked', async () => {

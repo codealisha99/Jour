@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../apps/api/src/index.js';
 import type { AppBindings } from '../apps/api/src/types.js';
 import type { DayMediaDto } from '../packages/shared/src/index.js';
-import { createTestD1 } from './helpers/d1-shim.js';
+import type { PgDatabase } from '../packages/database/src/pg.js';
+import { createTestPg } from './helpers/pg-shim.js';
 import { createTestR2 } from './helpers/r2-shim.js';
 
 function extractCookieHeader(res: Response): string {
@@ -11,19 +12,20 @@ function extractCookieHeader(res: Response): string {
 }
 
 describe('Milestone 7: Account Deletion & Cascading Cleanup', () => {
-  let d1: D1Database;
+  let pgDb: PgDatabase;
   let bucket: R2Bucket;
-  let closeDb: () => void;
+  let closeDb: () => Promise<void>;
   let env: AppBindings;
   const app = createApp();
 
-  beforeEach(() => {
-    const testDb = createTestD1();
-    d1 = testDb.d1;
+  beforeEach(async () => {
+    const testDb = await createTestPg();
+    pgDb = testDb.db;
     bucket = createTestR2();
     closeDb = testDb.close;
     env = {
-      DB: d1,
+      DB: {} as D1Database,
+      __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: bucket,
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',
       BETTER_AUTH_URL: 'http://localhost:8787',
@@ -31,8 +33,8 @@ describe('Milestone 7: Account Deletion & Cascading Cleanup', () => {
     };
   });
 
-  afterEach(() => {
-    closeDb();
+  afterEach(async () => {
+    await closeDb();
   });
 
   it('deletes user account, cascades D1 records, and removes R2 media objects', async () => {

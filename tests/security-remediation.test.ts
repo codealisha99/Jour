@@ -10,7 +10,8 @@ import type {
   PublicShareViewDto,
   ShareDto,
 } from '../packages/shared/src/index.js';
-import { createTestD1 } from './helpers/d1-shim.js';
+import type { PgDatabase } from '../packages/database/src/pg.js';
+import { createTestPg } from './helpers/pg-shim.js';
 import { createTestR2 } from './helpers/r2-shim.js';
 
 function extractCookieHeader(res: Response): string {
@@ -38,20 +39,21 @@ async function registerUser(
 }
 
 describe('Remediation Security & Reliability Suite', () => {
-  let d1: D1Database;
+  let pgDb: PgDatabase;
   let bucket: R2Bucket;
-  let closeDb: () => void;
+  let closeDb: () => Promise<void>;
   let env: AppBindings;
   const app = createApp();
 
-  beforeEach(() => {
+  beforeEach(async () => {
     resetRateLimitStoreForTests();
-    const testDb = createTestD1();
-    d1 = testDb.d1;
+    const testDb = await createTestPg();
+    pgDb = testDb.db;
     bucket = createTestR2();
     closeDb = testDb.close;
     env = {
-      DB: d1,
+      DB: {} as D1Database,
+      __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: bucket,
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',
       BETTER_AUTH_URL: 'http://localhost:8787',
@@ -59,9 +61,9 @@ describe('Remediation Security & Reliability Suite', () => {
     };
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     resetRateLimitStoreForTests();
-    closeDb();
+    await closeDb();
   });
 
   it('rejects unauthorized or nonexistent sectionId on upload-url', async () => {
@@ -321,8 +323,8 @@ describe('Remediation Security & Reliability Suite', () => {
 
     // Concurrent ensureDay for same user & date
     const [d1Res, d2Res] = await Promise.all([
-      ensureDay(d1, userA.userId, '2026-12-11', { title: 'Concurrent' }),
-      ensureDay(d1, userA.userId, '2026-12-11', { title: 'Concurrent' }),
+      ensureDay(pgDb, userA.userId, '2026-12-11', { title: 'Concurrent' }),
+      ensureDay(pgDb, userA.userId, '2026-12-11', { title: 'Concurrent' }),
     ]);
     expect(d1Res.id).toBe(d2Res.id);
     expect(d1Res.sections).toHaveLength(5);
