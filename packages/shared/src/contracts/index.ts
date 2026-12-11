@@ -123,6 +123,49 @@ export interface SearchResponse {
   total: number;
 }
 
+export interface ShareDto {
+  id: string;
+  shareType: ShareType;
+  dayId: string | null;
+  date?: string | null;
+  yearMonth: string | null;
+  publicToken: string;
+  isActive: boolean;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+export interface PublicDayDto {
+  date: string;
+  title: string;
+  summary: string;
+  sections: Array<{
+    id: string;
+    sectionType: SectionType;
+    title: string;
+    notes: Array<{
+      id: string;
+      content: string;
+      contentFormat: ContentFormat;
+    }>;
+  }>;
+  media: Array<{
+    id: string;
+    originalFilename: string;
+    mimeType: string;
+    fileSize: number;
+    mediaType: MediaType;
+  }>;
+}
+
+export interface PublicShareViewDto {
+  shareType: ShareType;
+  ownerName: string;
+  ownerBio: string | null;
+  yearMonth: string | null;
+  days: PublicDayDto[];
+}
+
 export interface MonthTheme {
   month: number;
   name: string;
