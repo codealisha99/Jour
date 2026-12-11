@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { createDb, user as userTable } from '@jour/database';
+import { createDb, media as mediaTable, user as userTable } from '@jour/database';
 import type { AppEnv } from '../types.js';
 import { requireAuth } from '../middleware/auth.js';
 
@@ -93,4 +93,24 @@ accountRoutes.patch('/', zValidator('json', updateAccountSchema), async (c) => {
     }
     throw err;
   }
+});
+
+accountRoutes.delete('/', async (c) => {
+  const currentUser = c.get('user');
+  const db = createDb(c.env.DB);
+
+  // 1. Delete all R2 media objects owned by this user
+  const userMedia = await db
+    .select({ objectKey: mediaTable.objectKey })
+    .from(mediaTable)
+    .where(eq(mediaTable.userId, currentUser.id));
+
+  if (userMedia.length > 0) {
+    await c.env.MEDIA_BUCKET.delete(userMedia.map((m) => m.objectKey));
+  }
+
+  // 2. Delete user row (cascades sessions, accounts, days, sections, notes, tags, shares)
+  await db.delete(userTable).where(eq(userTable.id, currentUser.id));
+
+  return c.json({ data: { deleted: true } });
 });
