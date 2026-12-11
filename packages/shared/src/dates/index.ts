@@ -59,3 +59,34 @@ export function addDays(dateStr: string, deltaDays: number): string {
   const dt = new Date(Date.UTC(year, month - 1, day + deltaDays));
   return formatDateString(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
 }
+
+export interface CalendarGridCell {
+  date: string | null; // YYYY-MM-DD for in-month days, null for leading/trailing padding
+  dayOfMonth: number | null;
+}
+
+/**
+ * Builds a 7-column (Sunday-Saturday) grid of cells for a given year and month (1-12).
+ */
+export function buildMonthGrid(year: number, month: number): CalendarGridCell[] {
+  const firstWeekday = getFirstWeekdayOfMonth(year, month);
+  const totalDays = getDaysInMonth(year, month);
+  const cells: CalendarGridCell[] = [];
+
+  for (let i = 0; i < firstWeekday; i++) {
+    cells.push({ date: null, dayOfMonth: null });
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    cells.push({
+      date: formatDateString(year, month, day),
+      dayOfMonth: day,
+    });
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push({ date: null, dayOfMonth: null });
+  }
+
+  return cells;
+}
