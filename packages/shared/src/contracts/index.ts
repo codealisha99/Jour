@@ -108,6 +108,21 @@ export const DEFAULT_JOURNAL_SECTIONS: Array<{ sectionType: SectionType; title: 
   { sectionType: 'journal', title: 'Personal Journal' },
 ];
 
+export interface SearchResultItem {
+  date: string;
+  title: string;
+  summary: string;
+  snippet: string;
+  sectionTypes: SectionType[];
+  tags: DayTagDto[];
+  updatedAt: string;
+}
+
+export interface SearchResponse {
+  items: SearchResultItem[];
+  total: number;
+}
+
 export interface MonthTheme {
   month: number;
   name: string;
