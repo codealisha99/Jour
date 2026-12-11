@@ -48,6 +48,66 @@ export interface CalendarYearResponse {
   days: CalendarDaySummary[];
 }
 
+export interface DayNoteDto {
+  id: string;
+  sectionId: string;
+  content: string;
+  contentFormat: ContentFormat;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DaySectionDto {
+  id: string;
+  dayId: string;
+  sectionType: SectionType;
+  title: string;
+  sortOrder: number;
+  isPublic: boolean;
+  notes: DayNoteDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DayMediaDto {
+  id: string;
+  dayId: string;
+  sectionId: string | null;
+  originalFilename: string;
+  mimeType: string;
+  fileSize: number;
+  mediaType: MediaType;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+export interface DayTagDto {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface DayDetailDto {
+  id: string;
+  date: string;
+  title: string;
+  summary: string;
+  sections: DaySectionDto[];
+  media: DayMediaDto[];
+  tags: DayTagDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const DEFAULT_JOURNAL_SECTIONS: Array<{ sectionType: SectionType; title: string }> = [
+  { sectionType: 'learning', title: 'Learning' },
+  { sectionType: 'work', title: 'Work and Projects' },
+  { sectionType: 'memories', title: 'Memories' },
+  { sectionType: 'media', title: 'Photos and Videos' },
+  { sectionType: 'journal', title: 'Personal Journal' },
+];
+
 export interface MonthTheme {
   month: number;
   name: string;
