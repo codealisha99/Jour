@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.wrangler/
+.vite/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Logs & caches
+*.log
+.DS_Store
+coverage/
+.eslintcache
+*.tsbuildinfo
