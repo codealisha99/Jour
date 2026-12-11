@@ -1,0 +1,53 @@
+export interface ApiErrorResponse {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}
+
+export interface ApiSuccessResponse<T> {
+  data: T;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image: string | null;
+  username: string | null;
+  bio: string | null;
+  isPublicProfile: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SectionType = 'learning' | 'work' | 'memories' | 'media' | 'journal' | 'custom';
+export type ContentFormat = 'markdown' | 'html' | 'json';
+export type MediaType = 'image' | 'video' | 'audio' | 'document';
+export type ShareType = 'day' | 'month' | 'profile';
+
+export interface MonthTheme {
+  month: number;
+  name: string;
+  shortName: string;
+  accent: string;
+  surface: string;
+  ink: string;
+}
+
+export const MONTH_THEMES: MonthTheme[] = [
+  { month: 1, name: 'January', shortName: 'JAN', accent: '#F26B6B', surface: '#FFF0F0', ink: '#611A1A' },
+  { month: 2, name: 'February', shortName: 'FEB', accent: '#2563EB', surface: '#EFF6FF', ink: '#172554' },
+  { month: 3, name: 'March', shortName: 'MAR', accent: '#1B5E3F', surface: '#ECFDF5', ink: '#064E3B' },
+  { month: 4, name: 'April', shortName: 'APR', accent: '#0D9488', surface: '#F0FDFA', ink: '#134E4A' },
+  { month: 5, name: 'May', shortName: 'MAY', accent: '#F97316', surface: '#FFF7ED', ink: '#7C2D12' },
+  { month: 6, name: 'June', shortName: 'JUN', accent: '#EAB308', surface: '#FEFCE8', ink: '#713F12' },
+  { month: 7, name: 'July', shortName: 'JUL', accent: '#65A30D', surface: '#F7FEE7', ink: '#365314' },
+  { month: 8, name: 'August', shortName: 'AUG', accent: '#5B7C99', surface: '#F1F5F9', ink: '#1E293B' },
+  { month: 9, name: 'September', shortName: 'SEP', accent: '#8B5CF6', surface: '#F5F3FF', ink: '#4C1D95' },
+  { month: 10, name: 'October', shortName: 'OCT', accent: '#D97706', surface: '#FFFBEB', ink: '#78350F' },
+  { month: 11, name: 'November', shortName: 'NOV', accent: '#0F766E', surface: '#F0FDFA', ink: '#115E59' },
+  { month: 12, name: 'December', shortName: 'DEC', accent: '#B91C1C', surface: '#FEF2F2', ink: '#7F1D1D' },
+];
