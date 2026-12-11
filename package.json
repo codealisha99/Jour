@@ -14,6 +14,9 @@
     "db:migrate:local": "pnpm --filter @jour/api db:migrate:local"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "@types/better-sqlite3": "^7.6.12",
+    "better-sqlite3": "^11.8.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
   }
 }
