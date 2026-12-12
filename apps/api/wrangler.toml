@@ -3,6 +3,11 @@ main = "src/index.ts"
 compatibility_date = "2025-02-14"
 compatibility_flags = ["nodejs_compat"]
 
+[observability]
+enabled = true
+
+# Legacy D1 binding retained for D1-to-Neon data migration and rollback safety.
+# Do not remove until Neon production cutover burn-in is complete.
 [[d1_databases]]
 binding = "DB"
 database_name = "jour-db"
@@ -18,3 +23,13 @@ directory = "../web/dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = true
+
+[env.staging]
+name = "jour-api-staging"
+
+[env.staging.observability]
+enabled = true
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "jour-media-staging"
