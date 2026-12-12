@@ -20,7 +20,6 @@ describe('Milestone 1: Authentication & Protected Account API', () => {
     pgDb = testDb.db;
     closeDb = testDb.close;
     env = {
-      DB: {} as D1Database,
       __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: {} as R2Bucket,
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',

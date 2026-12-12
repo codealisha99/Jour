@@ -40,7 +40,6 @@ describe('Milestone 4: R2 Media Upload, Ownership & Private Access Control', () 
     pgDb = testDb.db;
     closeDb = testDb.close;
     env = {
-      DB: {} as D1Database,
       __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: createTestR2(),
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',

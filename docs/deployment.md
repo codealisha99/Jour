@@ -68,7 +68,7 @@ Set via `pnpm --filter @jour/api exec wrangler secret put <KEY> [--env staging] 
 
 ## 5. D1 Status, Migration & Rollback Strategy
 
-- **Current D1 Status:** `apps/api/wrangler.toml` retains `[[d1_databases]]` with placeholder `database_id = "00000000-0000-0000-0000-000000000000"`, and `wrangler d1 list` currently returns 0 D1 databases on the account. That placeholder is **not** a live rollback database.
+- **Current D1 Status:** The obsolete `[[d1_databases]]` placeholder binding has been removed from `apps/api/wrangler.toml`, and both `apps/api` and `@jour/auth` run exclusively on Neon PostgreSQL (`wrangler d1 list` returns 0 D1 databases on the account). The legacy D1 schema and ETL utility (`@jour/database/d1-to-pg`) remain available if migrating from an exported SQLite/D1 backup.
 - **If migrating an existing D1 database:**
   1. Export a D1 backup before cutover.
   2. Apply `packages/database/migrations-pg/0000_striped_nebula.sql` to production Neon.

@@ -45,7 +45,6 @@ describe('Milestone 6: Public Sharing, Granular Permissions & Revocation', () =>
     pgDb = testDb.db;
     closeDb = testDb.close;
     env = {
-      DB: {} as D1Database,
       __TEST_PG_DB: pgDb,
       MEDIA_BUCKET: createTestR2(),
       BETTER_AUTH_SECRET: 'test-secret-key-at-least-32-characters-long',

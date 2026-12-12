@@ -17,8 +17,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "vitest run",
-    "db:generate": "pnpm --filter @jour/database generate",
-    "db:migrate:local": "pnpm --filter @jour/api db:migrate:local"
+    "db:generate": "pnpm --filter @jour/database generate"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

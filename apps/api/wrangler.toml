@@ -6,14 +6,6 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 
-# Legacy D1 binding retained for D1-to-Neon data migration and rollback safety.
-# Do not remove until Neon production cutover burn-in is complete.
-[[d1_databases]]
-binding = "DB"
-database_name = "jour-db"
-database_id = "00000000-0000-0000-0000-000000000000"
-migrations_dir = "../../packages/database/migrations"
-
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
 bucket_name = "jour-media"

@@ -1,6 +1,5 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { createDb, user, session, account, verification } from '@jour/database';
 import {
   createPgDb,
   type PgDatabase,
@@ -12,7 +11,6 @@ import {
 
 export interface AuthEnv {
   DATABASE_URL?: string;
-  DB?: D1Database;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   GOOGLE_CLIENT_ID?: string;
@@ -63,19 +61,8 @@ export function createAuth(env: AuthEnv, existingPgDb?: PgDatabase) {
         verification: pgVerification,
       },
     });
-  } else if (env.DB) {
-    const db = createDb(env.DB);
-    adapter = drizzleAdapter(db, {
-      provider: 'sqlite',
-      schema: {
-        user,
-        session,
-        account,
-        verification,
-      },
-    });
   } else {
-    throw new Error('Either DATABASE_URL (PostgreSQL) or DB (D1) must be configured');
+    throw new Error('DATABASE_URL (PostgreSQL) must be configured');
   }
 
   const isHttps = env.BETTER_AUTH_URL.startsWith('https://');

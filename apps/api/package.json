@@ -10,8 +10,7 @@
     "preview": "wrangler versions upload --config wrangler.toml",
     "preview:staging": "wrangler versions upload --env staging --config wrangler.toml",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
-    "db:migrate:local": "wrangler d1 migrations apply jour-db --local --config wrangler.toml"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.4.3",
