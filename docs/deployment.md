@@ -59,10 +59,9 @@ Set via `pnpm --filter @jour/api exec wrangler secret put <KEY> [--env staging] 
 
 - **Project Type:** Cloudflare Worker (not Pages)
 - **Root Directory:** `/` (repository root)
-- **Build Command:**
-  - While `[assets] directory = "../web/dist"` remains in `apps/api/wrangler.toml`: `pnpm install --frozen-lockfile && pnpm --filter @jour/web build`
-  - If Vercel serves the frontend exclusively and `[assets]` is removed from `wrangler.toml`: `pnpm install --frozen-lockfile` (no frontend build needed for the API Worker)
-- **Deploy Command:** `pnpm --filter @jour/api exec wrangler deploy --env staging --config apps/api/wrangler.toml` (for staging) or `--config apps/api/wrangler.toml` (for production)
+- **Build Command:** `pnpm run build`
+- **Deploy Command:** `pnpm run deploy` (or `pnpm run deploy:staging` for staging)
+- **Preview Command:** `pnpm run preview` (runs `wrangler versions upload --config wrangler.toml`; `npx wrangler preview` is not a valid Workers Builds preview command)
 - **Branch Safety:** Do **not** auto-deploy `main` to production Workers until staging validation passes.
 
 ---

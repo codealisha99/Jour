@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
-    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --config wrangler.toml --port 8787",
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "deploy:staging": "wrangler deploy --env staging --config wrangler.toml",
+    "preview": "wrangler versions upload --config wrangler.toml",
+    "preview:staging": "wrangler versions upload --env staging --config wrangler.toml",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "db:migrate:local": "wrangler d1 migrations apply jour-db --local"
+    "db:migrate:local": "wrangler d1 migrations apply jour-db --local --config wrangler.toml"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.4.3",
