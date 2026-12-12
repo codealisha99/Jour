@@ -15,6 +15,7 @@ export interface TableMigrationStats {
 export interface MigrationReport {
   dryRun: boolean;
   orphanReferences: Array<{ table: string; column: string; count: number }>;
+  conflicts: Array<{ table: string; id: string; reason: string }>;
   tables: TableMigrationStats[];
   verified: boolean;
 }
@@ -343,13 +344,73 @@ export async function migrateD1ToPg(
     insertedCount: after[name] - before[name],
   }));
 
+  const conflicts: MigrationReport['conflicts'] = [];
+
+  if (!dryRun) {
+    const [
+      pgUserIds,
+      pgSessionIds,
+      pgAccountIds,
+      pgVerificationIds,
+      pgDayIds,
+      pgTagIds,
+      pgSectionIds,
+      pgDayTagKeys,
+      pgShareIds,
+      pgNoteIds,
+      pgMediaIds,
+    ] = await Promise.all([
+      targetDb.select({ id: pgSchema.user.id }).from(pgSchema.user),
+      targetDb.select({ id: pgSchema.session.id }).from(pgSchema.session),
+      targetDb.select({ id: pgSchema.account.id }).from(pgSchema.account),
+      targetDb.select({ id: pgSchema.verification.id }).from(pgSchema.verification),
+      targetDb.select({ id: pgSchema.days.id }).from(pgSchema.days),
+      targetDb.select({ id: pgSchema.tags.id }).from(pgSchema.tags),
+      targetDb.select({ id: pgSchema.sections.id }).from(pgSchema.sections),
+      targetDb.select({ dayId: pgSchema.dayTags.dayId, tagId: pgSchema.dayTags.tagId }).from(pgSchema.dayTags),
+      targetDb.select({ id: pgSchema.shares.id }).from(pgSchema.shares),
+      targetDb.select({ id: pgSchema.notes.id }).from(pgSchema.notes),
+      targetDb.select({ id: pgSchema.media.id }).from(pgSchema.media),
+    ]);
+
+    const verifyIds = (table: string, srcIds: string[], targetIds: Set<string>) => {
+      for (const id of srcIds) {
+        if (!targetIds.has(id)) {
+          conflicts.push({
+            table,
+            id,
+            reason: 'Skipped during ON CONFLICT DO NOTHING (unique key conflict with existing target row)',
+          });
+        }
+      }
+    };
+
+    verifyIds('user', srcUsers.map((r) => r.id), new Set(pgUserIds.map((r) => r.id)));
+    verifyIds('session', srcSessions.map((r) => r.id), new Set(pgSessionIds.map((r) => r.id)));
+    verifyIds('account', srcAccounts.map((r) => r.id), new Set(pgAccountIds.map((r) => r.id)));
+    verifyIds('verification', srcVerifications.map((r) => r.id), new Set(pgVerificationIds.map((r) => r.id)));
+    verifyIds('days', srcDays.map((r) => r.id), new Set(pgDayIds.map((r) => r.id)));
+    verifyIds('tags', srcTags.map((r) => r.id), new Set(pgTagIds.map((r) => r.id)));
+    verifyIds('sections', srcSections.map((r) => r.id), new Set(pgSectionIds.map((r) => r.id)));
+    verifyIds(
+      'day_tags',
+      srcDayTags.map((r) => `${r.dayId}:${r.tagId}`),
+      new Set(pgDayTagKeys.map((r) => `${r.dayId}:${r.tagId}`))
+    );
+    verifyIds('shares', srcShares.map((r) => r.id), new Set(pgShareIds.map((r) => r.id)));
+    verifyIds('notes', srcNotes.map((r) => r.id), new Set(pgNoteIds.map((r) => r.id)));
+    verifyIds('media', srcMedia.map((r) => r.id), new Set(pgMediaIds.map((r) => r.id)));
+  }
+
   const verified =
     orphanReferences.length === 0 &&
+    conflicts.length === 0 &&
     (dryRun || tables.every((t) => t.targetAfterCount >= t.sourceCount));
 
   return {
     dryRun,
     orphanReferences,
+    conflicts,
     tables,
     verified,
   };

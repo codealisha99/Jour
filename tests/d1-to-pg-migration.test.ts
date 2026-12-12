@@ -208,4 +208,24 @@ describe('Phase 2: D1-to-PostgreSQL ETL Migration & Verification', () => {
     const _typedCheck: DayDetailDto | null = null;
     expect(_typedCheck).toBeNull();
   });
+
+  it('detects silent unique-key conflicts when target has same email/date under a different PK', async () => {
+    await seedAllD1Tables();
+    const src = createD1Db(d1);
+
+    // Pre-seed PostgreSQL with an unrelated user PK holding the same email
+    const now = new Date('2026-12-10T10:00:00.000Z');
+    const { user: pgUser } = await import('../packages/database/src/pg.js');
+    await pgDb.insert(pgUser).values({
+      id: 'different-user-id',
+      name: 'Existing User',
+      email: 'alisha@example.com',
+      emailVerified: false,
+      isPublicProfile: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await expect(migrateD1ToPg(src, pgDb, { dryRun: false })).rejects.toThrow();
+  });
 });
