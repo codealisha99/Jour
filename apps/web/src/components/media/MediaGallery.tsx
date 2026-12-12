@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FileText, Globe, Lock, RefreshCw, Trash2, Upload } from 'lucide-react';
 import type { DayMediaDto } from '@jour/shared';
-import { apiRequest } from '../../services/api.js';
+import { apiRequest, buildApiUrl } from '../../services/api.js';
 
 interface UploadTask {
   id: string;
@@ -55,7 +55,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
 
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('PUT', authRes.uploadUrl);
+        xhr.open('PUT', buildApiUrl(authRes.uploadUrl));
         xhr.withCredentials = true;
         xhr.upload.onprogress = (ev) => {
           if (ev.lengthComputable) {
@@ -188,7 +188,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {items.map((item) => {
-            const src = `/api/media/${item.id}`;
+            const src = buildApiUrl(`/api/media/${item.id}`);
             return (
               <div
                 key={item.id}

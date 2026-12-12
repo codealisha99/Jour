@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FileText, Globe } from 'lucide-react';
 import type { PublicShareViewDto } from '@jour/shared';
-import { apiRequest } from '../services/api.js';
+import { apiRequest, buildApiUrl } from '../services/api.js';
 import { CATEGORY_VISUALS } from '../styles/category-theme.js';
 import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
@@ -43,9 +43,9 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
 
   const mediaBaseUrl =
     mode === 'token' && token
-      ? `/api/public/${encodeURIComponent(token)}/media`
+      ? buildApiUrl(`/api/public/${encodeURIComponent(token)}/media`)
       : mode === 'username' && username
-        ? `/api/public/u/${encodeURIComponent(username)}/media`
+        ? buildApiUrl(`/api/public/u/${encodeURIComponent(username)}/media`)
         : null;
 
   return (

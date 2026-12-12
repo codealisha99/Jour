@@ -1,5 +1,23 @@
 import type { ApiErrorResponse, ApiSuccessResponse } from '@jour/shared';
 
+export function normalizeApiBaseUrl(raw?: string): string {
+  if (!raw) return '';
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed.slice(0, -4) : trimmed;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  typeof import.meta !== 'undefined'
+    ? (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL
+    : undefined
+);
+
+export function buildApiUrl(path: string, baseUrl = API_BASE_URL): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
+}
+
 export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
@@ -12,7 +30,7 @@ export class ApiClientError extends Error {
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(buildApiUrl(path), {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
