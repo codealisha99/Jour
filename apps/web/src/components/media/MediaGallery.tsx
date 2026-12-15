@@ -43,6 +43,8 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
       const authRes = await apiRequest<{
         token: string;
         uploadUrl: string;
+        uploadMode?: 'direct-r2' | 'worker-stream';
+        headers?: Record<string, string>;
       }>('/api/media/upload-url', {
         method: 'POST',
         body: JSON.stringify({
@@ -53,25 +55,40 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
         }),
       });
 
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', buildApiUrl(authRes.uploadUrl));
-        xhr.withCredentials = true;
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable) {
-            const pct = Math.round((ev.loaded / ev.total) * 100);
-            setTasks((prev) =>
-              prev.map((t) => (t.id === taskId ? { ...t, progress: pct } : t))
-            );
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', buildApiUrl(authRes.uploadUrl));
+          if (authRes.uploadMode !== 'direct-r2') {
+            xhr.withCredentials = true;
           }
-        };
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) resolve();
-          else reject(new Error(`Upload failed (${xhr.status})`));
-        };
-        xhr.onerror = () => reject(new Error('Network error during upload'));
-        xhr.send(file);
-      });
+          if (authRes.headers) {
+            for (const [k, v] of Object.entries(authRes.headers)) {
+              xhr.setRequestHeader(k, v);
+            }
+          }
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              const pct = Math.round((ev.loaded / ev.total) * 100);
+              setTasks((prev) =>
+                prev.map((t) => (t.id === taskId ? { ...t, progress: pct } : t))
+              );
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else reject(new Error(`Upload failed (${xhr.status})`));
+          };
+          xhr.onerror = () => reject(new Error('Network error during upload'));
+          xhr.send(file);
+        });
+      } catch (uploadErr) {
+        await apiRequest('/api/media/release', {
+          method: 'POST',
+          body: JSON.stringify({ token: authRes.token }),
+        }).catch(() => {});
+        throw uploadErr;
+      }
 
       const completed = await apiRequest<DayMediaDto>('/api/media/complete', {
         method: 'POST',

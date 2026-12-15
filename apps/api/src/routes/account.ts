@@ -5,7 +5,11 @@ import { eq } from 'drizzle-orm';
 import { media as mediaTable, user as userTable } from '@jour/database/pg';
 import type { AppEnv } from '../types.js';
 import { requireAuth } from '../middleware/auth.js';
-import { deleteR2KeysSafely } from '../services/media.js';
+import {
+  decrementStorageUsage,
+  deleteR2KeysSafely,
+  releasePendingReservationsForUser,
+} from '../services/media.js';
 
 const updateAccountSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
@@ -103,9 +107,12 @@ accountRoutes.delete('/', async (c) => {
   const currentUser = c.get('user');
   const db = c.get('db');
 
-  // 1. Delete all R2 media objects owned by this user
+  // 1. Release any pending upload reservations owned by this user
+  await releasePendingReservationsForUser(db, c.env.MEDIA_BUCKET, currentUser.id);
+
+  // 2. Delete all R2 media objects owned by this user
   const userMedia = await db
-    .select({ objectKey: mediaTable.objectKey })
+    .select({ objectKey: mediaTable.objectKey, fileSize: mediaTable.fileSize })
     .from(mediaTable)
     .where(eq(mediaTable.userId, currentUser.id));
 
@@ -114,8 +121,10 @@ accountRoutes.delete('/', async (c) => {
     userMedia.map((m) => m.objectKey)
   );
 
-  // 2. Delete user row (cascades sessions, accounts, days, sections, notes, tags, shares)
+  // 3. Delete user row (cascades sessions, accounts, days, sections, notes, tags, shares)
   await db.delete(userTable).where(eq(userTable.id, currentUser.id));
+  const totalDeletedBytes = userMedia.reduce((sum, m) => sum + Number(m.fileSize), 0);
+  await decrementStorageUsage(db, totalDeletedBytes, userMedia.length);
 
   return c.json({ data: { deleted: true } });
 });

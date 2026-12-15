@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Link2, Trash2 } from 'lucide-react';
-import type { ShareDto, UserProfile } from '@jour/shared';
+import { HardDrive, Link2, Trash2 } from 'lucide-react';
+import type { ShareDto, StorageUsageDto, UserProfile } from '@jour/shared';
 import { apiRequest, ApiClientError } from '../services/api.js';
 import { signOut } from '../lib/auth-client.js';
 
@@ -15,6 +15,7 @@ export function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [shares, setShares] = useState<ShareDto[]>([]);
+  const [storageUsage, setStorageUsage] = useState<StorageUsageDto | null>(null);
   const [shareMonth, setShareMonth] = useState('2026-12');
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -23,8 +24,9 @@ export function SettingsPage() {
     Promise.all([
       apiRequest<UserProfile>('/api/account'),
       apiRequest<ShareDto[]>('/api/shares'),
+      apiRequest<StorageUsageDto>('/api/media/usage').catch(() => null),
     ])
-      .then(([data, shareList]) => {
+      .then(([data, shareList, usage]) => {
         if (!active) return;
         setProfile(data);
         setName(data.name ?? '');
@@ -32,6 +34,7 @@ export function SettingsPage() {
         setBio(data.bio ?? '');
         setIsPublicProfile(Boolean(data.isPublicProfile));
         setShares(shareList);
+        setStorageUsage(usage);
       })
       .catch((err) => {
         if (!active) return;
@@ -304,6 +307,54 @@ export function SettingsPage() {
           </div>
         )}
       </section>
+
+      {/* Storage Usage */}
+      {storageUsage && (
+        <section className="space-y-4 rounded-3xl border border-[#222222] bg-[#121212] p-6 sm:p-8">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <HardDrive className="h-5 w-5 text-[#2DD4BF]" />
+              <h2 className="font-editorial text-3xl text-[#FFF3D9]">R2 Storage Budget</h2>
+            </div>
+            <span className="rounded-full border border-[#262626] bg-[#080808] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-wider text-[#A39E93]">
+              {storageUsage.environment}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+            <div className="rounded-2xl border border-[#222222] bg-[#080808] p-3.5">
+              <p className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#A39E93]">
+                Storage Used
+              </p>
+              <p className="mt-1 font-tile text-base font-bold text-[#FFF3D9]">
+                {(storageUsage.usedBytes / 1_000_000_000).toFixed(2)} GB /{' '}
+                {(storageUsage.limitBytes / 1_000_000_000).toFixed(2)} GB
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#222222] bg-[#080808] p-3.5">
+              <p className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#A39E93]">
+                Available
+              </p>
+              <p className="mt-1 font-tile text-base font-bold text-[#2DD4BF]">
+                {(storageUsage.availableBytes / 1_000_000_000).toFixed(2)} GB
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#222222] bg-[#080808] p-3.5">
+              <p className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#A39E93]">
+                Usage ({storageUsage.fileCount} files)
+              </p>
+              <p className="mt-1 font-tile text-base font-bold text-[#FFC928]">
+                {storageUsage.percentUsed}%
+              </p>
+            </div>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#222222]">
+            <div
+              className="h-full rounded-full bg-[#2DD4BF] transition-all"
+              style={{ width: `${Math.min(100, Math.max(0, storageUsage.percentUsed))}%` }}
+            />
+          </div>
+        </section>
+      )}
 
       {/* Danger Zone: Account Deletion */}
       <section className="space-y-3 rounded-3xl border border-[#F52D45]/40 bg-[#F52D45]/10 p-6 sm:p-8">

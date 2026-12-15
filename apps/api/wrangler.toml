@@ -6,6 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 
+[vars]
+ENVIRONMENT = "production"
+STORAGE_BUDGET_BYTES = "8000000000"
+R2_BUCKET_NAME = "jour-media"
+
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
 bucket_name = "jour-media"
@@ -21,6 +26,11 @@ name = "jour-api-staging"
 
 [env.staging.observability]
 enabled = true
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+STORAGE_BUDGET_BYTES = "1000000000"
+R2_BUCKET_NAME = "jour-media-staging"
 
 [[env.staging.r2_buckets]]
 binding = "MEDIA_BUCKET"

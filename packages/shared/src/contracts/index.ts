@@ -82,6 +82,16 @@ export interface DayMediaDto {
   createdAt: string;
 }
 
+export interface StorageUsageDto {
+  environment: string;
+  limitBytes: number;
+  usedBytes: number;
+  reservedBytes: number;
+  availableBytes: number;
+  percentUsed: number;
+  fileCount: number;
+}
+
 export interface DayTagDto {
   id: string;
   name: string;

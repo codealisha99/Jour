@@ -75,3 +75,30 @@ Set via `pnpm --filter @jour/api exec wrangler secret put <KEY> [--env staging] 
   3. Run dry-run and live ETL (`packages/database/src/migrate-d1-to-pg.ts`), which verifies topological FK integrity and exact target PK presence (failing on any silent unique-key conflict).
 - **Post-Cutover Rollback (preserving Neon writes):**
   - Once production writes hit Neon, reverting to an old D1 snapshot would lose new Neon writes. Use **Neon Point-in-Time Recovery (PITR) / branch restore** for database recovery and `wrangler rollback` for Worker code rollback.
+
+---
+
+## 6. Cloudflare R2 Storage & 9 GB Free-Tier Protection
+
+- **Combined Budget (9,000,000,000 decimal bytes < 10 GB/month free tier):**
+  - Production (`jour-media`): `STORAGE_BUDGET_BYTES = "8000000000"` (8 GB)
+  - Staging (`jour-media-staging`): `STORAGE_BUDGET_BYTES = "1000000000"` (1 GB)
+- **Migrations:** Apply both `0000_striped_nebula.sql` and `0001_ambitious_starfox.sql` (`storage_usage` + `upload_reservations`).
+- **Upload Flow:**
+  1. `POST /api/media/upload-url` validates MIME type, extension, `<= 50 MB` size, section ownership, and atomically reserves bytes in PostgreSQL (`413 STORAGE_QUOTA_EXCEEDED` if exhausted).
+  2. When `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` Worker secrets are set, the Worker issues a short-lived (10-min) AWS SigV4 presigned `PUT` URL directly to R2 (`uploadMode: "direct-r2"`). Otherwise it falls back to Worker-proxied streaming (`PUT /api/media/upload/:token`).
+  3. `POST /api/media/complete` verifies the object via `MEDIA_BUCKET.head()`, reconciles `used_bytes` against `head.size` atomically, and marks the reservation `completed` idempotently.
+  4. Failed/abandoned uploads release reservations via `POST /api/media/release` or `POST /api/media/cleanup-expired`.
+- **R2 Bucket CORS Policy (required on `jour-media` and `jour-media-staging` for direct browser PUTs):**
+  ```json
+  [
+    {
+      "AllowedOrigins": ["https://app.jour.com", "https://staging.jour.com", "http://localhost:5173"],
+      "AllowedMethods": ["PUT", "HEAD"],
+      "AllowedHeaders": ["Content-Type"],
+      "ExposeHeaders": ["ETag"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+  ```
+- **Monitoring:** `GET /api/media/usage` returns `environment`, `limitBytes`, `usedBytes`, `reservedBytes`, `availableBytes`, `percentUsed`, and `fileCount`, displayed in `SettingsPage`.

@@ -9,7 +9,7 @@ import {
   type MediaType,
   type SectionType,
 } from '@jour/shared';
-import { deleteR2KeysSafely } from './media.js';
+import { decrementStorageUsage, deleteR2KeysSafely } from './media.js';
 
 function toIso(d: Date): string {
   return d instanceof Date ? d.toISOString() : new Date(d).toISOString();
@@ -199,7 +199,7 @@ export async function deleteDay(
   if (!existing) return false;
 
   const dayMedia = await db
-    .select({ objectKey: media.objectKey })
+    .select({ objectKey: media.objectKey, fileSize: media.fileSize })
     .from(media)
     .where(and(eq(media.dayId, existing.id), eq(media.userId, userId)));
 
@@ -209,6 +209,8 @@ export async function deleteDay(
   );
 
   await db.delete(days).where(and(eq(days.id, existing.id), eq(days.userId, userId)));
+  const totalDeletedBytes = dayMedia.reduce((sum, m) => sum + Number(m.fileSize), 0);
+  await decrementStorageUsage(db, totalDeletedBytes, dayMedia.length);
   return true;
 }
 
