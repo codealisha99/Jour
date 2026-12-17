@@ -112,10 +112,11 @@ export function SettingsPage() {
         className="space-y-5 rounded-3xl bg-[#FFF3D9] p-6 sm:p-8 text-[#080808]"
       >
         <div>
-          <label className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
+          <label htmlFor="acc-email" className="block font-tile text-xs font-bold uppercase tracking-wider text-[#080808]">
             Email
           </label>
           <input
+            id="acc-email"
             type="email"
             disabled
             value={profile?.email ?? ''}
@@ -216,6 +217,7 @@ export function SettingsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="month"
+            aria-label="Month to share"
             value={shareMonth}
             onChange={(e) => setShareMonth(e.target.value)}
             className="rounded-xl border border-[#2A2A2A] bg-[#080808] px-3 py-1.5 text-xs text-[#FFF3D9]"
@@ -249,7 +251,7 @@ export function SettingsPage() {
         </div>
 
         {shares.length === 0 ? (
-          <p className="text-xs text-[#6E6A61]">No share links created yet.</p>
+          <p className="text-xs text-[#A39E93]">No share links created yet.</p>
         ) : (
           <div className="space-y-2">
             {shares.map((s) => (

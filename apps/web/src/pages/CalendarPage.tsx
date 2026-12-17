@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Grid3X3, Calendar as CalendarIcon } from 'lucide-react';
 import {
   getTodayLocalDateString,
@@ -9,6 +9,7 @@ import {
   type CalendarYearResponse,
 } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
+import { useCalendarTransition, useEditorialReveal } from '../lib/motion.js';
 import { MonthGrid } from '../components/calendar/MonthGrid.js';
 import { YearOverviewGrid } from '../components/calendar/YearOverviewGrid.js';
 
@@ -21,9 +22,16 @@ export function CalendarPage() {
   const [year, setYear] = useState<number>(todayParts.year);
   const [month, setMonth] = useState<number>(todayParts.month);
   const [viewMode, setViewMode] = useState<ViewMode>('month');
+  const [navDirection, setNavDirection] = useState<-1 | 0 | 1>(0);
   const [days, setDays] = useState<CalendarDaySummary[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const gridContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEditorialReveal(pageRef, []);
+  useCalendarTransition(gridContainerRef, [year, month, viewMode, loading], navDirection);
 
   useEffect(() => {
     let active = true;
@@ -64,7 +72,8 @@ export function CalendarPage() {
 
   const currentTheme = MONTH_THEMES[month - 1]!;
 
-  function handlePrev() {
+  const handlePrev = useCallback(() => {
+    setNavDirection(-1);
     if (viewMode === 'year') {
       setYear((y) => y - 1);
       return;
@@ -75,9 +84,10 @@ export function CalendarPage() {
     } else {
       setMonth((m) => m - 1);
     }
-  }
+  }, [viewMode, month]);
 
-  function handleNext() {
+  const handleNext = useCallback(() => {
+    setNavDirection(1);
     if (viewMode === 'year') {
       setYear((y) => y + 1);
       return;
@@ -88,17 +98,49 @@ export function CalendarPage() {
     } else {
       setMonth((m) => m + 1);
     }
-  }
+  }, [viewMode, month]);
 
-  function handleToday() {
+  const handleToday = useCallback(() => {
+    setNavDirection(0);
     setYear(todayParts.year);
     setMonth(todayParts.month);
     setViewMode('month');
-  }
+  }, [todayParts.year, todayParts.month]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        handleToday();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handlePrev, handleNext, handleToday]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div ref={pageRef} className="space-y-6">
+      <div
+        data-motion="reveal"
+        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+      >
         <div>
           <p className="font-tile text-[11px] font-bold uppercase tracking-[0.22em] text-[#A39E93]">
             Personal Archive
@@ -109,29 +151,41 @@ export function CalendarPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full border border-[#262626] bg-[#141414] p-1">
+          <div
+            role="group"
+            aria-label="Calendar view mode"
+            className="inline-flex rounded-full border border-[#262626] bg-[#141414] p-1"
+          >
             <button
               type="button"
-              onClick={() => setViewMode('month')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              aria-pressed={viewMode === 'month'}
+              onClick={() => {
+                setNavDirection(0);
+                setViewMode('month');
+              }}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 viewMode === 'month'
                   ? 'bg-[#FFF3D9] text-[#080808]'
                   : 'text-[#A39E93] hover:text-[#FFF3D9]'
               }`}
             >
-              <CalendarIcon className="h-3.5 w-3.5" />
+              <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Month</span>
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('year')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              aria-pressed={viewMode === 'year'}
+              onClick={() => {
+                setNavDirection(0);
+                setViewMode('year');
+              }}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 viewMode === 'year'
                   ? 'bg-[#FFF3D9] text-[#080808]'
                   : 'text-[#A39E93] hover:text-[#FFF3D9]'
               }`}
             >
-              <Grid3X3 className="h-3.5 w-3.5" />
+              <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Year</span>
             </button>
           </div>
@@ -139,7 +193,7 @@ export function CalendarPage() {
           <button
             type="button"
             onClick={handleToday}
-            className="rounded-full bg-[#FFC928] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] transition-opacity hover:opacity-90 cursor-pointer"
+            className="min-h-[40px] rounded-full bg-[#FFC928] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] transition-opacity hover:opacity-90 cursor-pointer"
           >
             Today
           </button>
@@ -149,9 +203,9 @@ export function CalendarPage() {
               type="button"
               onClick={handlePrev}
               aria-label={viewMode === 'month' ? 'Previous month' : 'Previous year'}
-              className="rounded-l-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-l-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <span className="px-2.5 font-tile text-xs font-bold text-[#FFF3D9] tabular-nums">
               {year}
@@ -160,9 +214,9 @@ export function CalendarPage() {
               type="button"
               onClick={handleNext}
               aria-label={viewMode === 'month' ? 'Next month' : 'Next year'}
-              className="rounded-r-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-r-full p-2 text-[#A39E93] hover:bg-[#222222] hover:text-[#FFF3D9] cursor-pointer"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -177,28 +231,35 @@ export function CalendarPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="rounded-3xl border border-[#222222] bg-[#141414] p-12 text-center font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
-          Loading calendar…
-        </div>
-      ) : viewMode === 'month' ? (
-        <MonthGrid
-          year={year}
-          month={month}
-          today={today}
-          entriesByDate={entriesByDate}
-        />
-      ) : (
-        <YearOverviewGrid
-          year={year}
-          today={today}
-          entriesByDate={entriesByDate}
-          onSelectMonth={(selectedMonth) => {
-            setMonth(selectedMonth);
-            setViewMode('month');
-          }}
-        />
-      )}
+      <div ref={gridContainerRef}>
+        {loading ? (
+          <div className="rounded-3xl border border-[#222222] bg-[#141414] p-12 text-center font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
+            Loading calendar…
+          </div>
+        ) : viewMode === 'month' ? (
+          <div data-motion="calendar-grid">
+            <MonthGrid
+              year={year}
+              month={month}
+              today={today}
+              entriesByDate={entriesByDate}
+            />
+          </div>
+        ) : (
+          <div data-motion="calendar-grid">
+            <YearOverviewGrid
+              year={year}
+              today={today}
+              entriesByDate={entriesByDate}
+              onSelectMonth={(selectedMonth) => {
+                setNavDirection(0);
+                setMonth(selectedMonth);
+                setViewMode('month');
+              }}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

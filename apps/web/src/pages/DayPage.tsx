@@ -20,6 +20,7 @@ import {
   type ShareDto,
 } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
+import { useEditorialReveal, useSectionListMotion } from '../lib/motion.js';
 import { SectionCard } from '../components/journal/SectionCard.js';
 import { MediaGallery } from '../components/media/MediaGallery.js';
 
@@ -36,10 +37,16 @@ export function DayPage() {
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [newTagName, setNewTagName] = useState('');
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const sectionsRef = useRef<HTMLDivElement | null>(null);
   const lastSavedMetaRef = useRef({ title: '', summary: '' });
   const latestMetaRef = useRef({ title: '', summary: '' });
+
+  useEditorialReveal(pageRef, [date]);
+  useSectionListMotion(sectionsRef, [date, day?.sections.length ?? 0]);
 
   useEffect(() => {
     latestMetaRef.current = { title, summary };
@@ -170,13 +177,22 @@ export function DayPage() {
   }
 
   async function handleShareDay() {
-    const share = await apiRequest<ShareDto>('/api/shares', {
-      method: 'POST',
-      body: JSON.stringify({ shareType: 'day', date }),
-    });
-    const url = `${window.location.origin}/s/${share.publicToken}`;
-    setShareUrl(url);
-    navigator.clipboard?.writeText(url).catch(() => {});
+    setError(null);
+    try {
+      const share = await apiRequest<ShareDto>('/api/shares', {
+        method: 'POST',
+        body: JSON.stringify({ shareType: 'day', date }),
+      });
+      const url = `${window.location.origin}/s/${share.publicToken}`;
+      setShareUrl(url);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url).catch(() => {});
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create share link');
+    }
   }
 
   async function handleDeleteDay() {
@@ -330,17 +346,20 @@ export function DayPage() {
 
   if (!valid) {
     return (
-      <div className="rounded-3xl border border-[#E7E0D6] bg-white p-8">
-        <h1 className="font-editorial text-3xl">Invalid date</h1>
-        <p className="mt-2 text-sm text-[#57534E]">
+      <div className="mx-auto max-w-2xl rounded-3xl bg-[#FFF3D9] p-8 text-[#080808]">
+        <p className="font-tile text-[11px] font-bold uppercase tracking-[0.2em] text-[#44403C]">
+          Invalid Route
+        </p>
+        <h1 className="mt-2 font-editorial text-4xl">Invalid date</h1>
+        <p className="mt-2 text-sm text-[#44403C]">
           &ldquo;{date}&rdquo; is not a valid YYYY-MM-DD calendar date.
         </p>
         <Link
           to="/calendar"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#080808] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9]"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to calendar
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to calendar</span>
         </Link>
       </div>
     );
@@ -364,7 +383,7 @@ export function DayPage() {
   }).format(new Date(Date.UTC(year, month - 1, dayNum)));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div ref={pageRef} className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/calendar"
@@ -402,20 +421,23 @@ export function DayPage() {
       )}
 
       {/* Editorial Day Header Tile */}
-      <div className="rounded-3xl bg-[#FFF3D9] p-6 sm:p-8 text-[#080808] shadow-lg">
+      <div data-motion="reveal" className="rounded-3xl bg-[#FFF3D9] p-6 sm:p-8 text-[#080808] shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="rounded-full bg-[#080808] px-3.5 py-1 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9]">
               {weekdayLabel}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[#44403C]">
-              <Lock className="h-3 w-3" />
+              <Lock className="h-3 w-3" aria-hidden="true" />
               Private by default
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#44403C]">
-            <span className="font-tile text-[11px] font-bold uppercase tracking-wider">
+            <span
+              aria-live="polite"
+              className="rounded-full bg-[#080808]/8 px-2.5 py-1 font-tile text-[11px] font-bold uppercase tracking-wider"
+            >
               {savingMeta ? 'Saving…' : day ? 'Saved' : 'Empty day'}
             </span>
             <button
@@ -431,7 +453,7 @@ export function DayPage() {
                 type="button"
                 onClick={handleDeleteDay}
                 aria-label="Delete day"
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-tile text-[11px] font-bold uppercase text-[#F52D45] hover:bg-[#F52D45]/15 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-tile text-[11px] font-bold uppercase text-[#B91C1C] hover:bg-[#F52D45]/15 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>
@@ -452,6 +474,7 @@ export function DayPage() {
         <div className="mt-5 space-y-3">
           <input
             type="text"
+            aria-label="Day title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Give this day a title…"
@@ -459,10 +482,11 @@ export function DayPage() {
           />
           <textarea
             rows={2}
+            aria-label="Day summary"
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="A brief introduction or summary of the day…"
-            className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#44403C] placeholder:text-[#78716C] outline-none"
+            className="w-full max-w-[68ch] resize-none bg-transparent text-sm leading-relaxed text-[#44403C] placeholder:text-[#78716C] outline-none"
           />
         </div>
 
@@ -474,11 +498,16 @@ export function DayPage() {
                 {shareUrl}
               </a>
             </span>
+            {shareCopied && (
+              <span className="rounded-full bg-[#080808] px-2.5 py-0.5 font-tile text-[10px] font-bold uppercase tracking-wider text-[#2DD4BF]">
+                Copied
+              </span>
+            )}
           </div>
         )}
 
         {day && (
-          <p className="mt-4 text-[11px] text-[#78716C]">
+          <p className="mt-4 text-[11px] text-[#57534E]">
             Last updated {new Date(day.updatedAt).toLocaleString()}
           </p>
         )}
@@ -537,21 +566,22 @@ export function DayPage() {
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div ref={sectionsRef} className="space-y-5">
           {day.sections.map((section, idx) => (
-            <SectionCard
-              key={section.id}
-              section={section}
-              isFirst={idx === 0}
-              isLast={idx === day.sections.length - 1}
-              onRenameSection={handleRenameSection}
-              onToggleSectionPublic={handleToggleSectionPublic}
-              onMoveSection={handleMoveSection}
-              onDeleteSection={handleDeleteSection}
-              onAddNote={handleAddNote}
-              onSaveNote={handleSaveNote}
-              onDeleteNote={handleDeleteNote}
-            />
+            <div key={section.id} data-motion="section-card">
+              <SectionCard
+                section={section}
+                isFirst={idx === 0}
+                isLast={idx === day.sections.length - 1}
+                onRenameSection={handleRenameSection}
+                onToggleSectionPublic={handleToggleSectionPublic}
+                onMoveSection={handleMoveSection}
+                onDeleteSection={handleDeleteSection}
+                onAddNote={handleAddNote}
+                onSaveNote={handleSaveNote}
+                onDeleteNote={handleDeleteNote}
+              />
+            </div>
           ))}
         </div>
       )}

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Search as SearchIcon, Tag } from 'lucide-react';
+import { Calendar, Search as SearchIcon, Tag, X } from 'lucide-react';
 import {
   MONTH_THEMES,
   type DayTagDto,
@@ -8,6 +8,7 @@ import {
   type SectionType,
 } from '@jour/shared';
 import { apiRequest } from '../services/api.js';
+import { useEditorialReveal } from '../lib/motion.js';
 import { pickDayCategoryVisual } from '../styles/category-theme.js';
 
 const CATEGORIES: Array<{ value: '' | SectionType; label: string }> = [
@@ -29,6 +30,19 @@ export function SearchPage() {
   const [tags, setTags] = useState<DayTagDto[]>([]);
   const [results, setResults] = useState<SearchResponse>({ items: [], total: 0 });
   const [loading, setLoading] = useState(true);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  useEditorialReveal(pageRef, []);
+
+  const hasFilters = Boolean(q.trim() || year.trim() || month || category || selectedTag);
+
+  function clearFilters() {
+    setQ('');
+    setYear('');
+    setMonth('');
+    setCategory('');
+    setSelectedTag('');
+  }
 
   useEffect(() => {
     apiRequest<DayTagDto[]>('/api/tags')
@@ -55,8 +69,8 @@ export function SearchPage() {
   }, [q, year, month, category, selectedTag]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
+    <div ref={pageRef} className="mx-auto max-w-4xl space-y-6">
+      <div data-motion="reveal">
         <p className="font-tile text-[11px] font-bold uppercase tracking-[0.22em] text-[#A39E93]">
           Archive Search
         </p>
@@ -67,9 +81,10 @@ export function SearchPage() {
 
       <div className="rounded-3xl border border-[#222222] bg-[#141414] p-5 space-y-4">
         <div className="relative">
-          <SearchIcon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A39E93]" />
+          <SearchIcon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A39E93]" aria-hidden="true" />
           <input
             type="search"
+            aria-label="Search journal entries"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search journal notes, learning, projects, or memories…"
@@ -80,6 +95,7 @@ export function SearchPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <input
             type="number"
+            aria-label="Filter by year"
             min={1900}
             max={2100}
             value={year}
@@ -89,6 +105,7 @@ export function SearchPage() {
           />
 
           <select
+            aria-label="Filter by month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="rounded-xl border border-[#2A2A2A] bg-[#080808] px-3 py-2 text-xs text-[#FFF3D9] outline-none focus:border-[#FFF3D9]"
@@ -102,6 +119,7 @@ export function SearchPage() {
           </select>
 
           <select
+            aria-label="Filter by category"
             value={category}
             onChange={(e) => setCategory(e.target.value as '' | SectionType)}
             className="rounded-xl border border-[#2A2A2A] bg-[#080808] px-3 py-2 text-xs text-[#FFF3D9] outline-none focus:border-[#FFF3D9]"
@@ -114,6 +132,7 @@ export function SearchPage() {
           </select>
 
           <select
+            aria-label="Filter by tag"
             value={selectedTag}
             onChange={(e) => setSelectedTag(e.target.value)}
             className="rounded-xl border border-[#2A2A2A] bg-[#080808] px-3 py-2 text-xs text-[#FFF3D9] outline-none focus:border-[#FFF3D9]"
@@ -129,9 +148,21 @@ export function SearchPage() {
       </div>
 
       <div className="space-y-3">
-        <p className="font-tile text-xs font-bold uppercase tracking-wider text-[#A39E93]">
-          {loading ? 'Searching…' : `${results.total} ${results.total === 1 ? 'entry' : 'entries'} found`}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-tile text-xs font-bold uppercase tracking-wider text-[#A39E93]">
+            {loading ? 'Searching…' : `${results.total} ${results.total === 1 ? 'entry' : 'entries'} found`}
+          </p>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-full border border-[#2A2A2A] bg-[#141414] px-3 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#FFF3D9] hover:border-[#FFF3D9] cursor-pointer"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+              <span>Clear filters</span>
+            </button>
+          )}
+        </div>
 
         {!loading && results.items.length === 0 ? (
           <div className="rounded-3xl border border-[#222222] bg-[#141414] p-10 text-center text-sm text-[#A39E93]">
@@ -170,7 +201,7 @@ export function SearchPage() {
                   {item.title || 'Untitled day'}
                 </h2>
                 {item.snippet && (
-                  <p className="mt-1 line-clamp-2 text-sm text-[#080808]/80">{item.snippet}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-[#080808]">{item.snippet}</p>
                 )}
               </Link>
             );

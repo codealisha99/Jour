@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarDays, Camera, Heart, Sparkles } from 'lucide-react';
 import { useSession } from '../lib/auth-client.js';
+import { useEditorialReveal } from '../lib/motion.js';
 import { JourCard } from '../components/ui/JourCard.js';
 import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
@@ -62,6 +63,9 @@ const SHOWCASE_TILES: ShowcaseTile[] = [
 export function LandingPage() {
   const { data: session, isPending } = useSession();
   const [selectedNum, setSelectedNum] = useState<string>('03');
+  const landingRef = useRef<HTMLDivElement | null>(null);
+
+  useEditorialReveal(landingRef, [isPending]);
 
   if (!isPending && session?.user) {
     return <Navigate to="/calendar" replace />;
@@ -70,7 +74,7 @@ export function LandingPage() {
   const activeTile = SHOWCASE_TILES.find((t) => t.num === selectedNum && t.title) ?? SHOWCASE_TILES[4]!;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#FFF3D9]">
+    <div ref={landingRef} className="min-h-screen bg-[#080808] text-[#FFF3D9]">
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <JourLogoMark size={32} />
@@ -98,7 +102,7 @@ export function LandingPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
-        <section className="max-w-3xl">
+        <section data-motion="reveal" className="max-w-3xl">
           <p className="mb-4 font-tile text-xs font-bold uppercase tracking-[0.22em] text-[#FFC928]">
             Calendar &middot; Journal &middot; Life Archive
           </p>
@@ -147,6 +151,8 @@ export function LandingPage() {
                   key={idx}
                   type="button"
                   disabled={!tile.title}
+                  aria-pressed={tile.title ? selectedNum === tile.num : undefined}
+                  aria-label={tile.title ? `Preview day ${tile.num}: ${tile.title}` : `Day ${tile.num}`}
                   onClick={() => tile.title && setSelectedNum(tile.num)}
                   style={{ backgroundColor: tile.bg }}
                   className={`flex min-h-[64px] sm:min-h-[112px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-left text-[#080808] transition-transform duration-150 ${
@@ -212,7 +218,7 @@ export function LandingPage() {
           <JourCard variant="accent" accentColor="#477FEA" className="p-6">
             <Camera className="h-5 w-5 text-[#080808]" />
             <h2 className="mt-4 font-editorial text-3xl">Media as a first-class memory</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
+            <p className="mt-2 text-sm leading-relaxed text-[#080808]">
               Attach photographs, videos, voice recordings, and documents directly to the
               days they belong to.
             </p>
@@ -220,14 +226,14 @@ export function LandingPage() {
           <JourCard variant="accent" accentColor="#FFC928" className="p-6">
             <BookOpen className="h-5 w-5 text-[#080808]" />
             <h2 className="mt-4 font-editorial text-3xl">Private by default</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#080808]/80">
+            <p className="mt-2 text-sm leading-relaxed text-[#080808]">
               Keep everything private, or publish selected days, sections, and photos with
               revocable links.
             </p>
           </JourCard>
         </section>
 
-        <footer className="mt-20 flex items-center justify-between border-t border-[#1E1E1E] pt-8 text-xs text-[#6E6A61]">
+        <footer className="mt-20 flex items-center justify-between border-t border-[#1E1E1E] pt-8 text-xs text-[#A39E93]">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-[#FFC928]" />
             JOUR &mdash; Every day, a story.

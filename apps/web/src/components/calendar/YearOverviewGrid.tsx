@@ -42,7 +42,7 @@ export function YearOverviewGrid({
 
             <div className="grid grid-cols-7 gap-1 text-center">
               {MINI_WEEKDAYS.map((wd, i) => (
-                <span key={i} className="font-tile text-[10px] font-bold text-[#6E6A61]">
+                <span key={i} className="font-tile text-[10px] font-bold text-[#A39E93]">
                   {wd}
                 </span>
               ))}

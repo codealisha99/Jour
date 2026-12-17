@@ -52,8 +52,9 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setActiveCategory((prev) => (prev === cat ? null : cat))}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     selected
                       ? 'bg-[#FFF3D9] text-[#080808]'
                       : 'border border-[#242424] bg-[#141414] text-[#A39E93] hover:text-[#FFF3D9]'
@@ -79,7 +80,7 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="py-1 text-center font-tile text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#6E6A61]"
+            className="py-1 text-center font-tile text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#A39E93]"
           >
             {day}
           </div>
@@ -108,7 +109,13 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
           return (
             <Link
               key={cell.date}
+              data-motion="calendar-tile"
               to={`/day/${cell.date}`}
+              aria-label={
+                entry
+                  ? `${cell.date}: ${entry.title || 'Recorded Day'}${entry.mediaCount > 0 ? `, ${entry.mediaCount} media` : ''}`
+                  : `Write journal for ${cell.date}`
+              }
               style={{ backgroundColor: tileBg }}
               className={`group relative flex min-h-[68px] sm:min-h-[126px] flex-col justify-between rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-[#080808] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC928] ${
                 isToday ? 'ring-2 sm:ring-3 ring-[#FFC928] ring-offset-2 ring-offset-[#080808]' : ''
@@ -124,18 +131,18 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
                     Today
                   </span>
                 ) : entry && (entry.mediaCount > 0 || Icon) ? (
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#080808]/12 px-2 py-0.5 text-[10px] font-bold text-[#080808]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#080808]/12 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#080808]">
                     {entry.mediaCount > 0 ? (
                       <>
-                        <Camera className="h-3 w-3" />
+                        <Camera className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                         <span>{entry.mediaCount}</span>
                       </>
                     ) : Icon ? (
-                      <Icon className="h-3 w-3" />
+                      <Icon className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                     ) : null}
                   </span>
                 ) : (
-                  <Plus className="hidden sm:block h-3.5 w-3.5 text-[#080808]/0 transition-colors group-hover:text-[#080808]/50" />
+                  <Plus className="hidden sm:block h-3.5 w-3.5 text-[#080808]/0 transition-colors group-hover:text-[#080808]/50" aria-hidden="true" />
                 )}
               </div>
 

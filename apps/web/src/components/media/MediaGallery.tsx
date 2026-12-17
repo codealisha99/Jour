@@ -1,7 +1,20 @@
-import { useRef, useState } from 'react';
-import { FileText, Globe, Lock, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  FileText,
+  Globe,
+  Lock,
+  RefreshCw,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import type { DayMediaDto } from '@jour/shared';
 import { apiRequest, buildApiUrl } from '../../services/api.js';
+import { animateOverlayIn } from '../../lib/motion.js';
 
 interface UploadTask {
   id: string;
@@ -27,7 +40,46 @@ function formatBytes(bytes: number): string {
 
 export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDeleted }: MediaGalleryProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
   const [tasks, setTasks] = useState<UploadTask[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const imageItems = useMemo(() => items.filter((item) => item.mediaType === 'image'), [items]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    animateOverlayIn(lightboxRef.current);
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+        lastFocusedRef.current?.focus();
+      } else if (e.key === 'ArrowLeft' && imageItems.length > 1) {
+        setLightboxIndex((idx) =>
+          idx === null ? null : (idx - 1 + imageItems.length) % imageItems.length
+        );
+      } else if (e.key === 'ArrowRight' && imageItems.length > 1) {
+        setLightboxIndex((idx) => (idx === null ? null : (idx + 1) % imageItems.length));
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, imageItems.length]);
+
+  function openLightbox(mediaId: string) {
+    const idx = imageItems.findIndex((i) => i.id === mediaId);
+    if (idx >= 0) {
+      lastFocusedRef.current = document.activeElement as HTMLElement | null;
+      setLightboxIndex(idx);
+    }
+  }
+
+  function closeLightbox() {
+    setLightboxIndex(null);
+    lastFocusedRef.current?.focus();
+  }
 
   async function uploadFile(file: File, existingTaskId?: string) {
     const taskId = existingTaskId ?? crypto.randomUUID();
@@ -127,7 +179,24 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
   }
 
   return (
-    <section className="rounded-3xl border border-[#222222] bg-[#141414] p-5 sm:p-6 space-y-4">
+    <section
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragging(false);
+        const files = Array.from(e.dataTransfer.files ?? []);
+        files.forEach((f) => void uploadFile(f));
+      }}
+      className={`rounded-3xl border p-5 sm:p-6 space-y-4 transition-colors ${
+        isDragging
+          ? 'border-[#FFC928] bg-[#1A1812]'
+          : 'border-[#222222] bg-[#141414]'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-3">
         <div>
           <h2 className="font-tile text-lg sm:text-xl font-bold uppercase tracking-tight text-[#FFF3D9]">
@@ -199,9 +268,15 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
       )}
 
       {items.length === 0 ? (
-        <p className="py-4 text-center text-sm text-[#6E6A61]">
-          No media attached to this day yet.
-        </p>
+        <div className="rounded-2xl border border-dashed border-[#2A2A2A] px-4 py-8 text-center">
+          <Camera className="mx-auto h-5 w-5 text-[#A39E93]" aria-hidden="true" />
+          <p className="mt-2 text-sm text-[#FFF3D9]">
+            No media attached to this day yet.
+          </p>
+          <p className="mt-1 text-xs text-[#A39E93]">
+            Drop photographs, videos, voice notes, or documents here, or click Attach media.
+          </p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {items.map((item) => {
@@ -212,12 +287,23 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
                 className="overflow-hidden rounded-2xl bg-[#FFF3D9] text-[#080808]"
               >
                 {item.mediaType === 'image' && (
-                  <img
-                    src={src}
-                    alt={item.originalFilename}
-                    className="h-56 w-full object-cover"
-                    loading="lazy"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(item.id)}
+                    aria-label={`Preview ${item.originalFilename}`}
+                    className="group relative block w-full overflow-hidden bg-[#080808] cursor-pointer"
+                  >
+                    <img
+                      src={src}
+                      alt={item.originalFilename}
+                      className="h-56 w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      loading="lazy"
+                    />
+                    <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#080808]/80 px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#FFF3D9] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Expand className="h-3 w-3" aria-hidden="true" />
+                      <span>View</span>
+                    </span>
+                  </button>
                 )}
                 {item.mediaType === 'video' && (
                   <video src={src} controls className="h-56 w-full bg-black object-contain" />
@@ -271,6 +357,72 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
               </div>
             );
           })}
+        </div>
+      )}
+
+      {lightboxIndex !== null && imageItems[lightboxIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Image preview: ${imageItems[lightboxIndex]!.originalFilename}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#080808]/92 p-4 backdrop-blur-sm"
+          onClick={closeLightbox}
+        >
+          <div
+            ref={lightboxRef}
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#2A2A2A] bg-[#141414]"
+          >
+            <div className="flex items-center justify-between border-b border-[#242424] px-4 py-3">
+              <span className="truncate font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9]">
+                {imageItems[lightboxIndex]!.originalFilename} &middot;{' '}
+                {lightboxIndex + 1} / {imageItems.length}
+              </span>
+              <button
+                type="button"
+                autoFocus
+                aria-label="Close image preview"
+                onClick={closeLightbox}
+                className="rounded-full p-1.5 text-[#A39E93] hover:bg-[#242424] hover:text-[#FFF3D9] cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="relative flex flex-1 items-center justify-center bg-[#080808] p-2 sm:p-4">
+              <img
+                src={buildApiUrl(`/api/media/${imageItems[lightboxIndex]!.id}`)}
+                alt={imageItems[lightboxIndex]!.originalFilename}
+                className="max-h-[72vh] w-auto rounded-xl object-contain"
+              />
+              {imageItems.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() =>
+                      setLightboxIndex(
+                        (idx) =>
+                          ((idx ?? 0) - 1 + imageItems.length) % imageItems.length
+                      )
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#141414]/90 p-2.5 text-[#FFF3D9] hover:bg-[#FFF3D9] hover:text-[#080808] cursor-pointer"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() =>
+                      setLightboxIndex((idx) => ((idx ?? 0) + 1) % imageItems.length)
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#141414]/90 p-2.5 text-[#FFF3D9] hover:bg-[#FFF3D9] hover:text-[#080808] cursor-pointer"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </section>

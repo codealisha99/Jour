@@ -176,75 +176,86 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
   return (
     <div className="rounded-2xl border border-[#080808]/12 bg-white/75 p-3 sm:p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#080808]/10 pb-2">
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Markdown formatting">
           <button
             type="button"
             title="Heading"
+            aria-label="Insert heading"
             onClick={() => applyLinePrefix('## ')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <Heading2 className="h-3.5 w-3.5" />
+            <Heading2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Bold"
+            aria-label="Bold text"
             onClick={() => applyWrap('**')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <Bold className="h-3.5 w-3.5" />
+            <Bold className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Italic"
+            aria-label="Italic text"
             onClick={() => applyWrap('*')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <Italic className="h-3.5 w-3.5" />
+            <Italic className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Bullet list"
+            aria-label="Insert bullet list"
             onClick={() => applyLinePrefix('- ')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <List className="h-3.5 w-3.5" />
+            <List className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Numbered list"
+            aria-label="Insert numbered list"
             onClick={() => applyLinePrefix('1. ')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <ListOrdered className="h-3.5 w-3.5" />
+            <ListOrdered className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Link"
+            aria-label="Insert link"
             onClick={() => applyWrap('[', '](https://example.com)')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <LinkIcon className="h-3.5 w-3.5" />
+            <LinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Inline code"
+            aria-label="Inline code"
             onClick={() => applyWrap('`')}
             className="rounded-lg p-1.5 text-[#44403C] hover:bg-[#080808]/10 hover:text-[#080808] cursor-pointer"
           >
-            <Code className="h-3.5 w-3.5" />
+            <Code className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#57534E]">
+          <span
+            aria-live="polite"
+            className="font-tile text-[10px] font-bold uppercase tracking-wider text-[#57534E]"
+          >
             {saving ? 'Saving…' : 'Saved'}
           </span>
           <button
             type="button"
+            aria-pressed={preview}
             onClick={() => setPreview((p) => !p)}
             className="inline-flex items-center gap-1 rounded-full border border-[#080808]/20 bg-[#FFF3D9] px-2.5 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#080808] hover:bg-[#FFC928] cursor-pointer"
           >
-            {preview ? <Pencil className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+            {preview ? <Pencil className="h-3 w-3" aria-hidden="true" /> : <Eye className="h-3 w-3" aria-hidden="true" />}
             <span>{preview ? 'Edit' : 'Preview'}</span>
           </button>
           <button
@@ -253,13 +264,13 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
             onClick={() => onDelete(note.id)}
             className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#F52D45]/15 hover:text-[#F52D45] cursor-pointer"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {preview ? (
-        <div className="min-h-[84px] space-y-1 py-1 text-[#080808]">
+        <div className="min-h-[84px] max-w-[68ch] space-y-1 py-1 text-[#080808]">
           {content.trim() ? (
             renderSimpleMarkdown(content)
           ) : (
@@ -270,10 +281,11 @@ export function RichNoteEditor({ note, onSave, onDelete }: RichNoteEditorProps) 
         <textarea
           ref={textareaRef}
           rows={4}
+          aria-label="Note content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Write your thoughts, notes, or snippets…"
-          className="w-full resize-y bg-transparent text-sm leading-relaxed text-[#080808] placeholder:text-[#78716C] outline-none"
+          className="w-full max-w-[68ch] resize-y bg-transparent text-sm leading-relaxed text-[#080808] placeholder:text-[#78716C] outline-none"
         />
       )}
     </div>

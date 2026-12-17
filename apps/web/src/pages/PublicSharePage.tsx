@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FileText, Globe } from 'lucide-react';
 import type { PublicShareViewDto } from '@jour/shared';
 import { apiRequest, buildApiUrl } from '../services/api.js';
+import { useEditorialReveal } from '../lib/motion.js';
 import { CATEGORY_VISUALS } from '../styles/category-theme.js';
 import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
@@ -11,6 +12,9 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
   const [data, setData] = useState<PublicShareViewDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  useEditorialReveal(pageRef, [loading]);
 
   useEffect(() => {
     let active = true;
@@ -63,7 +67,7 @@ export function PublicSharePage({ mode }: { mode: 'token' | 'username' }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+      <main ref={pageRef} className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
         {loading ? (
           <div className="rounded-3xl border border-[#222222] bg-[#141414] p-10 text-center font-tile text-xs font-bold uppercase tracking-widest text-[#A39E93]">
             Loading shared story…
