@@ -462,13 +462,18 @@ export function DayPage() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-baseline gap-4">
-          <span className="font-tile text-5xl sm:text-6xl font-bold leading-none tracking-tight text-[#080808]">
+        <div className="mt-6 flex flex-wrap items-center gap-4 border-b border-[#080808]/10 pb-5">
+          <span className="font-tile text-6xl sm:text-7xl font-bold leading-none tracking-tight text-[#080808]">
             {zeroPaddedDay}
           </span>
-          <h1 className="font-editorial text-3xl sm:text-5xl tracking-tight text-[#080808]">
-            {fullDateLabel}
-          </h1>
+          <div className="border-l border-[#080808]/15 pl-4">
+            <h1 className="font-editorial text-3xl sm:text-5xl leading-none tracking-tight text-[#080808]">
+              {fullDateLabel}
+            </h1>
+            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-widest text-[#44403C]">
+              Folio {date}
+            </p>
+          </div>
         </div>
 
         <div className="mt-5 space-y-3">
@@ -566,24 +571,45 @@ export function DayPage() {
           </button>
         </div>
       ) : (
-        <div ref={sectionsRef} className="space-y-5">
-          {day.sections.map((section, idx) => (
-            <div key={section.id} data-motion="section-card">
-              <SectionCard
-                section={section}
-                isFirst={idx === 0}
-                isLast={idx === day.sections.length - 1}
-                onRenameSection={handleRenameSection}
-                onToggleSectionPublic={handleToggleSectionPublic}
-                onMoveSection={handleMoveSection}
-                onDeleteSection={handleDeleteSection}
-                onAddNote={handleAddNote}
-                onSaveNote={handleSaveNote}
-                onDeleteNote={handleDeleteNote}
-              />
-            </div>
-          ))}
-        </div>
+        <>
+          {day.sections.length > 1 && (
+            <nav
+              aria-label="Jump to section"
+              className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#1E1E1E] bg-[#101010] px-3 py-2"
+            >
+              <span className="mr-1 font-mono text-[10px] uppercase tracking-widest text-[#A39E93]">
+                Sections
+              </span>
+              {day.sections.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#section-${section.id}`}
+                  className="rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#FFF3D9] transition-colors hover:border-[#FFC928] hover:text-[#FFC928]"
+                >
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+          )}
+          <div ref={sectionsRef} className="space-y-5">
+            {day.sections.map((section, idx) => (
+              <div key={section.id} id={`section-${section.id}`} data-motion="section-card">
+                <SectionCard
+                  section={section}
+                  isFirst={idx === 0}
+                  isLast={idx === day.sections.length - 1}
+                  onRenameSection={handleRenameSection}
+                  onToggleSectionPublic={handleToggleSectionPublic}
+                  onMoveSection={handleMoveSection}
+                  onDeleteSection={handleDeleteSection}
+                  onAddNote={handleAddNote}
+                  onSaveNote={handleSaveNote}
+                  onDeleteNote={handleDeleteNote}
+                />
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {/* Media Gallery */}

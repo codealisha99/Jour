@@ -71,6 +71,10 @@ export function CalendarPage() {
   }, [days]);
 
   const currentTheme = MONTH_THEMES[month - 1]!;
+  const totalMediaCount = useMemo(
+    () => days.reduce((sum, d) => sum + (d.mediaCount ?? 0), 0),
+    [days]
+  );
 
   const handlePrev = useCallback(() => {
     setNavDirection(-1);
@@ -139,13 +143,21 @@ export function CalendarPage() {
     <div ref={pageRef} className="space-y-6">
       <div
         data-motion="reveal"
-        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+        className="flex flex-col gap-4 border-b border-[#1A1A1A] pb-5 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <p className="font-tile text-[11px] font-bold uppercase tracking-[0.22em] text-[#A39E93]">
-            Personal Archive
-          </p>
-          <h1 className="mt-1 font-editorial text-4xl sm:text-6xl tracking-tight text-[#FFF3D9]">
+          <div className="flex items-center gap-2.5">
+            <span className="rounded-full border border-[#262626] bg-[#141414] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-widest text-[#FFC928]">
+              {viewMode === 'month'
+                ? `${String(month).padStart(2, '0')} / ${currentTheme.shortName}`
+                : `YEAR / ${year}`}
+            </span>
+            <span className="font-tile text-[10px] font-bold uppercase tracking-[0.2em] text-[#A39E93]">
+              Personal Archive &middot; {days.length} {days.length === 1 ? 'story' : 'stories'}
+              {totalMediaCount > 0 ? ` · ${totalMediaCount} media` : ''}
+            </span>
+          </div>
+          <h1 className="mt-2 font-editorial text-5xl sm:text-7xl leading-none tracking-tight text-[#FFF3D9]">
             {viewMode === 'month' ? `${currentTheme.name} ${year}` : `${year} Overview`}
           </h1>
         </div>

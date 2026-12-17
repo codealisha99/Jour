@@ -21,6 +21,10 @@ export function YearOverviewGrid({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {MONTH_THEMES.map((theme) => {
         const cells = buildMonthGrid(year, theme.month);
+        const monthPrefix = `${year}-${String(theme.month).padStart(2, '0')}-`;
+        const monthStoryCount = Array.from(entriesByDate.keys()).filter((d) =>
+          d.startsWith(monthPrefix)
+        ).length;
 
         return (
           <div
@@ -35,8 +39,15 @@ export function YearOverviewGrid({
               <span className="font-tile text-2xl font-bold tracking-tight text-[#FFF3D9] group-hover:text-[#FFC928] transition-colors">
                 {theme.shortName}
               </span>
-              <span className="font-editorial italic text-base text-[#A39E93]">
-                {theme.name}
+              <span className="flex items-center gap-2">
+                {monthStoryCount > 0 && (
+                  <span className="rounded-full bg-[#242424] px-2 py-0.5 font-mono text-[10px] font-medium text-[#FFC928]">
+                    {monthStoryCount}
+                  </span>
+                )}
+                <span className="font-editorial italic text-base text-[#A39E93]">
+                  {theme.name}
+                </span>
               </span>
             </button>
 

@@ -32,14 +32,18 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
   const cells = buildMonthGrid(year, month);
   const [activeCategory, setActiveCategory] = useState<SectionType | null>(null);
 
+  const matchingCount = activeCategory
+    ? Array.from(entriesByDate.values()).filter((e) => e.sectionTypes.includes(activeCategory)).length
+    : entriesByDate.size;
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
         <div className="flex items-baseline gap-3">
-          <span className="font-tile text-2xl sm:text-3xl font-bold tracking-tight text-[#FFF3D9]">
+          <span className="font-tile text-xl sm:text-2xl font-bold tracking-tight text-[#FFF3D9]">
             {theme.shortName}
           </span>
-          <span className="font-editorial italic text-xl text-[#A39E93]">
+          <span className="font-editorial italic text-lg text-[#A39E93]">
             {theme.name} {year}
           </span>
         </div>
@@ -69,26 +73,43 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
               );
             })}
           </div>
-          <span className="rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-widest text-[#FFF3D9]">
-            {entriesByDate.size} {entriesByDate.size === 1 ? 'story' : 'stories'}
+          <span className="hidden sm:inline-flex rounded-full border border-[#262626] bg-[#141414] px-3 py-1 font-mono text-[10px] font-medium text-[#A39E93]">
+            &larr; / &rarr; &middot; T
           </span>
         </div>
       </div>
 
-      {/* Weekday header */}
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
-        {WEEKDAYS.map((day) => (
-          <div
-            key={day}
-            className="py-1 text-center font-tile text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#A39E93]"
+      {activeCategory && matchingCount === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#262626] bg-[#141414] px-4 py-2.5 text-xs text-[#A39E93]">
+          <span>
+            No {CATEGORY_VISUALS[activeCategory].label.toLowerCase()} entries recorded in {theme.name}.
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveCategory(null)}
+            className="rounded-full bg-[#FFF3D9] px-3 py-1 font-tile text-[10px] font-bold uppercase tracking-wider text-[#080808] cursor-pointer"
           >
-            {day}
-          </div>
-        ))}
-      </div>
+            Show all days
+          </button>
+        </div>
+      )}
 
-      {/* Discrete rounded tiles floating on #080808 */}
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
+      {/* Architectural Calendar Plate */}
+      <div className="rounded-3xl border border-[#1E1E1E] bg-[#0C0C0C] p-2.5 sm:p-5 space-y-2 sm:space-y-3">
+        {/* Weekday header */}
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
+          {WEEKDAYS.map((day) => (
+            <div
+              key={day}
+              className="py-1 text-center font-tile text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#A39E93]"
+            >
+              {day}
+            </div>
+          ))}
+        </div>
+
+        {/* Discrete rounded tiles floating on #0C0C0C */}
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-3">
         {cells.map((cell, idx) => {
           if (!cell.date || cell.dayOfMonth === null) {
             return <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[126px]" />;
@@ -171,6 +192,7 @@ export function MonthGrid({ year, month, today, entriesByDate }: MonthGridProps)
             </Link>
           );
         })}
+        </div>
       </div>
     </div>
   );
