@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { DayMediaDto } from '@jour/shared';
 import { apiRequest, buildApiUrl } from '../../services/api.js';
+import { formatMediaBytes, uploadMediaFile } from '../../services/media-upload.js';
 import { animateOverlayIn } from '../../lib/motion.js';
 
 interface UploadTask {
@@ -30,12 +31,6 @@ interface MediaGalleryProps {
   onUploaded: (item: DayMediaDto) => void;
   onTogglePublic: (mediaId: string, isPublic: boolean) => void;
   onDeleted: (mediaId: string) => void;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDeleted }: MediaGalleryProps) {
@@ -92,59 +87,14 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
     });
 
     try {
-      const authRes = await apiRequest<{
-        token: string;
-        uploadUrl: string;
-        uploadMode?: 'direct-r2' | 'worker-stream';
-        headers?: Record<string, string>;
-      }>('/api/media/upload-url', {
-        method: 'POST',
-        body: JSON.stringify({
-          date,
-          filename: file.name,
-          mimeType: file.type || 'application/octet-stream',
-          fileSize: file.size,
-        }),
-      });
-
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('PUT', buildApiUrl(authRes.uploadUrl));
-          if (authRes.uploadMode !== 'direct-r2') {
-            xhr.withCredentials = true;
-          }
-          if (authRes.headers) {
-            for (const [k, v] of Object.entries(authRes.headers)) {
-              xhr.setRequestHeader(k, v);
-            }
-          }
-          xhr.upload.onprogress = (ev) => {
-            if (ev.lengthComputable) {
-              const pct = Math.round((ev.loaded / ev.total) * 100);
-              setTasks((prev) =>
-                prev.map((t) => (t.id === taskId ? { ...t, progress: pct } : t))
-              );
-            }
-          };
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) resolve();
-            else reject(new Error(`Upload failed (${xhr.status})`));
-          };
-          xhr.onerror = () => reject(new Error('Network error during upload'));
-          xhr.send(file);
-        });
-      } catch (uploadErr) {
-        await apiRequest('/api/media/release', {
-          method: 'POST',
-          body: JSON.stringify({ token: authRes.token }),
-        }).catch(() => {});
-        throw uploadErr;
-      }
-
-      const completed = await apiRequest<DayMediaDto>('/api/media/complete', {
-        method: 'POST',
-        body: JSON.stringify({ token: authRes.token }),
+      const completed = await uploadMediaFile({
+        date,
+        file,
+        onProgress: (pct) => {
+          setTasks((prev) =>
+            prev.map((t) => (t.id === taskId ? { ...t, progress: pct } : t))
+          );
+        },
       });
 
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
@@ -329,7 +279,7 @@ export function MediaGallery({ date, items, onUploaded, onTogglePublic, onDelete
 
                 <div className="flex items-center justify-between gap-2 border-t border-[#080808]/12 px-3.5 py-2 text-xs text-[#44403C]">
                   <span className="truncate font-medium">
-                    {item.originalFilename} &middot; {formatBytes(item.fileSize)}
+                    {item.originalFilename} &middot; {formatMediaBytes(item.fileSize)}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
