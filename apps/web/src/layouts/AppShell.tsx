@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Calendar, LogOut, Search, Settings } from 'lucide-react';
+import { Calendar, LayoutGrid, LogOut, Search, Settings } from 'lucide-react';
 import { signOut, useSession } from '../lib/auth-client.js';
 import { JourLogoMark } from '../components/ui/JourLogoMark.js';
 
@@ -38,6 +38,20 @@ export function AppShell() {
             </Link>
 
             <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
+              <NavLink
+                to="/dashboard"
+                className={({ isActive }) =>
+                  `inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 font-tile text-xs font-bold uppercase tracking-wider transition-colors ${
+                    isActive
+                      ? 'bg-[#FFF3D9] text-[#080808]'
+                      : 'text-[#A39E93] hover:bg-[#181818] hover:text-[#FFF3D9]'
+                  }`
+                }
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Dashboard</span>
+              </NavLink>
+
               <NavLink
                 to="/calendar"
                 className={({ isActive }) =>

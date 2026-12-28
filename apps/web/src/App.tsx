@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
 import { CalendarPage } from './pages/CalendarPage.js';
+import { DashboardPage } from './pages/DashboardPage.js';
 import { DayPage } from './pages/DayPage.js';
 import { SearchPage } from './pages/SearchPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
@@ -23,6 +24,8 @@ export function App() {
         <Route path="/u/:username" element={<PublicSharePage mode="username" />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard/:date" element={<DashboardPage />} />
           <Route element={<AppShell />}>
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/day/:date" element={<DayPage />} />
