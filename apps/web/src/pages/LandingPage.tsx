@@ -90,6 +90,12 @@ export function LandingPage() {
           </div>
           <div className="flex items-center gap-2.5">
             <Link
+              to="/dashboard"
+              className="rounded-full bg-[#FFC928] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#080808] transition-transform hover:-translate-y-0.5"
+            >
+              Open Dashboard
+            </Link>
+            <Link
               to="/login"
               className="rounded-full border border-[#2A2A2A] px-4 py-2 font-tile text-xs font-bold uppercase tracking-wider text-[#FFF3D9] transition-colors hover:border-[#FFF3D9]"
             >

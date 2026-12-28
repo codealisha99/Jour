@@ -60,7 +60,11 @@ export function DashboardPage() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
+        const msg = err instanceof Error ? err.message : 'Unable to load dashboard.';
+        // When login is bypassed, don't block the UI with an auth error banner.
+        if (!msg.toLowerCase().includes('authentication') && !msg.toLowerCase().includes('unauthorized')) {
+          setError(msg);
+        }
       })
       .finally(() => {
         if (cancelled) return;
