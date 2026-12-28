@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useState, type ReactNode } from 'react';
 import type { DayMediaDto } from '@jour/shared';
 import { uploadMediaFile } from '../../services/media-upload.js';
 
@@ -25,7 +25,7 @@ export function MediaUploader({
   onError,
   children,
 }: MediaUploaderProps) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputId = useId();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -51,10 +51,14 @@ export function MediaUploader({
     }
   }
 
+  const openPicker = useCallback(() => {
+    document.getElementById(inputId)?.click();
+  }, [inputId]);
+
   return (
     <>
       <input
-        ref={inputRef}
+        id={inputId}
         type="file"
         accept={accept}
         multiple={multiple}
@@ -65,7 +69,7 @@ export function MediaUploader({
         }}
       />
       {children({
-        openPicker: () => inputRef.current?.click(),
+        openPicker,
         uploading,
         progress,
       })}

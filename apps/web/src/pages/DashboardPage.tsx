@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type {
   CalendarYearResponse,
@@ -44,29 +44,34 @@ export function DashboardPage() {
   const [entryModalOpen, setEntryModalOpen] = useState(false);
   const [insightsModalOpen, setInsightsModalOpen] = useState(false);
 
-  const loadDashboardData = useCallback(async () => {
-    setLoadingDay(true);
-    setLoadingStats(true);
-    setError(null);
-
-    try {
-      const [dayRes, yearRes] = await Promise.all([
-        apiRequest<DayDetailDto>(`/api/days/${activeDate}`),
-        apiRequest<CalendarYearResponse>(`/api/calendar/${activeYear}`),
-      ]);
-      setDay(dayRes);
-      setYearData(yearRes);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
-    } finally {
-      setLoadingDay(false);
-      setLoadingStats(false);
-    }
-  }, [activeDate, activeYear]);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    void loadDashboardData();
-  }, [loadDashboardData]);
+    let cancelled = false;
+    Promise.all([
+      apiRequest<DayDetailDto>(`/api/days/${activeDate}`),
+      apiRequest<CalendarYearResponse>(`/api/calendar/${activeYear}`),
+    ])
+      .then(([dayRes, yearRes]) => {
+        if (cancelled) return;
+        setDay(dayRes);
+        setYearData(yearRes);
+        setError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setLoadingDay(false);
+        setLoadingStats(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDate, activeYear, reloadTick]);
 
   const stats = useMemo(
     () => computeJournalStats(yearData?.days ?? [], activeDate),
@@ -118,7 +123,12 @@ export function DashboardPage() {
                 <span>{error}</span>
                 <button
                   type="button"
-                  onClick={() => void loadDashboardData()}
+                  onClick={() => {
+                    setLoadingDay(true);
+                    setLoadingStats(true);
+                    setError(null);
+                    setReloadTick((t) => t + 1);
+                  }}
                   className="rounded-full bg-[#FFF3D9] px-3 py-1 font-tile text-[11px] font-bold uppercase tracking-wider text-[#080808]"
                 >
                   Retry
